@@ -666,6 +666,9 @@ export const serviceBySlug = Object.fromEntries(services.map((s) => [s.slug, s])
 export const categoryOf = Object.fromEntries(categories.flatMap((c) => c.services.map((slug) => [slug, c])));
 export const svcUrl = (slug) => `service/${slug}/`;
 export const areaUrl = (id) => `services/${id}/`;
+// the industrial supply ranges (src/content/capabilities.mjs supplyAreas): one page each, and a section on What We Do
+export const supplyUrl = (id) => `supply/${id}/`;
+export const supplyHub = 'services.html#supply';
 export const defaultServiceCta = 'Unlock Infinite Possibilities with Our Services : Explore Managed Services Now!';
 
 // "Our Managed Services" on the original homepage

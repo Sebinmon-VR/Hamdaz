@@ -12,6 +12,7 @@ import './live/kinds-b.js';
 import './live/kinds-c.js';
 import './live/kinds-d.js';
 import './live/kinds-e.js';
+import './live/kinds-supply.js';
 
 // a card's .svc-media, the .tone beside a service page's overview, or any other .tone with data-live (How We Do)
 const els = [...document.querySelectorAll('.svc-media[data-live], .tone[data-live]')].filter((el) => BUILD[el.dataset.live]);

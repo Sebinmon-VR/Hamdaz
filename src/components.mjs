@@ -1,4 +1,4 @@
-import { site, contact, heroNodes, helpCta, gpt, technologies, services, serviceBySlug, featuredServices, products, industries, whoWeAre, needs, waLink, clientGroups, clientLogos, partners, partnerLogos, svcUrl, isoCerts, linkedinFeature } from './data.mjs';
+import { site, contact, heroNodes, helpCta, gpt, technologies, services, serviceBySlug, featuredServices, products, industries, whoWeAre, needs, waLink, clientGroups, clientLogos, partners, partnerLogos, svcUrl, supplyUrl, isoCerts, linkedinFeature } from './data.mjs';
 import { linkedinNews } from './content/linkedin.mjs';
 import { icon } from './icons.mjs';
 import { clock } from './layout.mjs';
@@ -138,6 +138,32 @@ export const svcCard = (s, i) => {
           <span class="svc-text">${s.summary}</span>
           <span class="svc-tags">${areas.slice(0, 2).map((n) => `<span class="svc-tag">${n}</span>`).join('')}</span>
           <span class="svc-foot"><span>Explore service</span>${go}</span>
+        </span>
+      </a>`;
+};
+
+/* ---------- Capabilities and industrial supply (src/content/capabilities.mjs) ---------- */
+// SUPPLY_PHOTOS: raise it whenever a supply range's photo (assets/img/supply/<id>.webp and .jpg) is replaced
+export const SUPPLY_PHOTOS = 1;
+export const supplyImg = (a, ext = 'webp') => `assets/img/supply/${a.id}.${ext}?v=${SUPPLY_PHOTOS}`;
+// each supply range's live picture (assets/js/live/kinds-supply.js), drawn over its photo like svcLive
+export const supplyLive = { instrumentation: 'gauge', electrical: 'breaker', 'hse-safety': 'hardhat', mechanical: 'gears' };
+// a plain list of what an area or supply range covers, each line with a tick; cols: 2 beside text, 3 full width
+export const capList = (items, cols = 2) =>
+  `<ul class="cap-list cap-list--${cols}" data-reveal>${items.map((t) => `<li>${icon('check')}<span>${t}</span></li>`).join('')}</ul>`;
+// the one-line "Our focus" that closes a capability statement
+export const capFocus = (text) => `<div class="cap-focus" data-reveal><p class="sp-kh">Our focus</p><p class="cap-focus-text">${text}</p></div>`;
+// a supply range as a card, in the same form as svcCard (photo fading into the text), linking to its page
+export const supplyCard = (a, i) => {
+  const items = a.groups.flatMap((g) => g.items);
+  return `<a class="svc-card" href="${supplyUrl(a.id)}" data-reveal>
+        <span class="svc-media"${supplyLive[a.id] ? ` data-live="${supplyLive[a.id]}"` : ''}>${tone(supplyImg(a))}</span>
+        <span class="svc-body">
+          <span class="svc-num">${pad2(i + 1)}</span>
+          <span class="svc-title">${a.title}</span>
+          <span class="svc-text">${a.summary}</span>
+          <span class="svc-tags">${items.slice(0, 2).map((n) => `<span class="svc-tag">${n}</span>`).join('')}</span>
+          <span class="svc-foot"><span>Explore ${items.length} product lines</span>${go}</span>
         </span>
       </a>`;
 };

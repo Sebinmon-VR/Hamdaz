@@ -42,3 +42,14 @@ The photo for each service (`assets/img/svc/<slug>.webp` and `.jpg`, 1200 x 800)
 | `smart-farming` | [34182367](https://www.pexels.com/photo/34182367/) |
 | `it-staffing-resident-engineers` | [17843272](https://www.pexels.com/photo/17843272/) |
 | `it-outsourcing-managed-operations` | [256219](https://www.pexels.com/photo/256219/) |
+
+## Industrial supply photos
+
+The photo for each supply range (`assets/img/supply/<range>.webp` and `.jpg`, 1200 x 800) is also from Pexels. Its card on the What We Do page and its own page (`/supply/<range>/`) use the same file.
+
+| Range | Pexels photo |
+| --- | --- |
+| `instrumentation` | [19841125](https://www.pexels.com/photo/19841125/) |
+| `electrical` | [28950842](https://www.pexels.com/photo/28950842/) |
+| `hse-safety` | [8488037](https://www.pexels.com/photo/8488037/) |
+| `mechanical` | [149387](https://www.pexels.com/photo/149387/) |

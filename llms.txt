@@ -65,6 +65,12 @@ Hamdaz Technologies is a system integrator based in Abu Dhabi, UAE, with an offi
 - [IT Staffing and Resident Engineers in Abu Dhabi, UAE](https://hamdaz.com/service/it-staffing-resident-engineers/): IT staffing in Abu Dhabi: resident IT, AV and security engineers on your site, project staff for rollouts, event engineers and delivery teams in Kerala.
 - [IT Outsourcing UAE: Managed Service Desk and NOC](https://hamdaz.com/service/it-outsourcing-managed-operations/): IT outsourcing in the UAE: a managed service desk, 24x7 NOC monitoring, AMC and SLA-based support, and monthly service reviews with one accountable owner.
 
+## Industrial supply
+- [Instrumentation Spares & Supply in Abu Dhabi](https://hamdaz.com/supply/instrumentation/): Industrial instrumentation from Hamdaz, Abu Dhabi: wellhead safety control panel spares, volume boosters, enclosures and instrument workshop materials.
+- [Electrical Supplies, Fuses & Tools in Abu Dhabi](https://hamdaz.com/supply/electrical/): Electrical accessories and spares, fuses, and electrical and electronic tools from Hamdaz in Abu Dhabi, for industrial and commercial sites in the UAE.
+- [PPE & Safety Equipment Supplier in Abu Dhabi](https://hamdaz.com/supply/hse-safety/): PPE, safety equipment and fire protection from Hamdaz in Abu Dhabi: safety shoes, helmets, coveralls, breathing apparatus, eyewash stations and more.
+- [Mechanical Spares & OEM Parts in Abu Dhabi](https://hamdaz.com/supply/mechanical/): Mechanical components and OEM spares from Hamdaz in Abu Dhabi: belts and pulleys, motor reductor spares, ball valves, grease fittings and grinding products.
+
 ## Insights
 - [Insights: IT, Security & AV Guides for the UAE](https://hamdaz.com/insights.html): Practical guides from Hamdaz engineers for organisations in Abu Dhabi and the UAE: MCC-approved CCTV, ransomware resilience, video conferencing rooms and more.
 - [Ransomware Resilience: Closing the Endpoint-Backup Gap](https://hamdaz.com/insights/ransomware-resilience-endpoint-security-backup-gap/): Practical ransomware protection guidance for UAE organisations: why EDR and backup are not enough on their own, and how to close the gap between them.

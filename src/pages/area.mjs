@@ -1,8 +1,9 @@
-// One page per service area at /services/<area>/: what the area covers, its services, how we deliver,
-// brands and sectors, selected projects (where there are some), FAQs and contact.
+// One page per service area at /services/<area>/: what the area covers, its services, its capabilities (where
+// capabilities.mjs lists them), how we deliver, brands and sectors, selected projects (where there are some), FAQs and contact.
 import { site, services, categories, serviceBySlug, svcUrl, areaUrl } from '../data.mjs';
-import { pageHero, content, head, btn, svcCard, contactSection, SVC_PHOTOS } from '../components.mjs';
+import { pageHero, content, head, btn, svcCard, capList, capFocus, contactSection, SVC_PHOTOS } from '../components.mjs';
 import { areaSeo, articles } from '../content/index.mjs';
+import { areaCapabilities } from '../content/capabilities.mjs';
 import { projects } from '../content/projects.mjs';
 import { ldScript, orgNode, breadcrumbNode, faqNode, crumbTrail, prose, numbered, chips, faqList, trustRow, ORG_ID } from '../blocks.mjs';
 
@@ -12,6 +13,7 @@ export default categories.map((c) => {
   const list = c.services.map((slug) => serviceBySlug[slug]);
   const work = projects.filter((p) => p.areas.includes(c.id));
   const reading = articles.filter((a) => a.area === c.id);
+  const cap = areaCapabilities[c.id];
   const crumbs = [['What We Do', 'services.html'], [c.title, url]];
   let n = 1;
   const idx = () => String(n++).padStart(2, '0');
@@ -31,6 +33,18 @@ export default categories.map((c) => {
     <ol class="svc-grid">${list.map((s) => `<li>${svcCard(s, services.indexOf(s))}</li>`).join('')}</ol>
   </div>
 </section>`;
+
+  // what we supply and support in this area: the capability statement's text beside its list, then its focus
+  const capabilities = cap ? `<section class="sec sp-sec" id="capabilities">
+  <div class="wrap">
+    ${head({ idx: idx(), label: 'Capabilities', meta: `${cap.items.length} capabilities`, title: `${cap.name} capabilities` })}
+    <div class="cap">
+      <div class="cap-text">${prose(cap.intro)}</div>
+      ${capList(cap.items)}
+    </div>
+    ${capFocus(cap.focus)}
+  </div>
+</section>` : '';
 
   const deliver = `<section class="sec sp-sec">
   <div class="wrap">
@@ -89,6 +103,6 @@ export default categories.map((c) => {
     description: seo.seoDescription,
     image: `${site.url}/assets/img/svc/${list[0].slug}.jpg?v=${SVC_PHOTOS}`,
     jsonld,
-    body: [hero, content(about, grid, deliver, brands, projectsSec, faqs, contactSection({ idx: idx() }))].join('\n'),
+    body: [hero, content(about, grid, capabilities, deliver, brands, projectsSec, faqs, contactSection({ idx: idx() }))].join('\n'),
   };
 });

@@ -1,4 +1,5 @@
-import { site, siteTheme, contact, services, categories, serviceBySlug, industries, waLink, svcUrl, areaUrl, tracking } from './data.mjs';
+import { site, siteTheme, contact, services, categories, serviceBySlug, industries, waLink, svcUrl, areaUrl, supplyUrl, supplyHub, tracking } from './data.mjs';
+import { supply, supplyAreas } from './content/capabilities.mjs';
 import { icon } from './icons.mjs';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -61,7 +62,8 @@ const SHORT = {
 };
 export const shortName = (slug) => SHORT[slug] || serviceBySlug[slug].title.replace(/ Services$/, '');
 
-// The "What We Do" mega menu: every service area with its services, and a way in when you are not sure
+// The "What We Do" mega menu: every service area with its services, the industrial supply ranges, and a way in
+// when you are not sure
 function mega() {
   const office = contact.offices[0];
   return `<div class="megamenu" id="mega" data-mega>
@@ -71,6 +73,10 @@ function mega() {
         <a class="mega-cat" href="${areaUrl(c.id)}">${icon(c.icon)}<span>${c.title}</span></a>
         <ul>${c.services.map((slug) => `<li><a href="${svcUrl(slug)}">${shortName(slug)}</a></li>`).join('')}</ul>
       </div>`).join('\n      ')}
+      <div class="mega-col">
+        <a class="mega-cat" href="${supplyHub}">${icon('factory')}<span>${supply.title}</span></a>
+        <ul>${supplyAreas.map((a) => `<li><a href="${supplyUrl(a.id)}">${a.title}</a></li>`).join('')}</ul>
+      </div>
     </div>
     <aside class="mega-side">
       <p class="mono">Not sure where to start?</p>
@@ -113,7 +119,7 @@ ${mega()}
     ).join('')}</ol></nav>
     <div class="menu-side">
       <p class="mono">What We Do</p>
-      <ul class="menu-services">${categories.map((c) => `<li><a href="${areaUrl(c.id)}">${c.title}</a></li>`).join('')}<li><a href="services.html">All ${services.length} services &gt;&gt;</a></li></ul>
+      <ul class="menu-services">${categories.map((c) => `<li><a href="${areaUrl(c.id)}">${c.title}</a></li>`).join('')}<li><a href="${supplyHub}">${supply.title}</a></li><li><a href="services.html">All ${services.length} services &gt;&gt;</a></li></ul>
       <p class="mono">How We Do</p>
       <ul class="menu-services">${industries.map((i) => `<li><a href="solutions.html#${i.slug}">${i.title}</a></li>`).join('')}</ul>
     </div>
@@ -144,7 +150,7 @@ function footer() {
       </nav>
       <div class="footer-col">
         <h2>Services</h2>
-        <ul>${categories.map((c) => `<li><a href="${areaUrl(c.id)}">${c.title}</a></li>`).join('')}<li><a href="services.html">All services &gt;&gt;</a></li></ul>
+        <ul>${categories.map((c) => `<li><a href="${areaUrl(c.id)}">${c.title}</a></li>`).join('')}<li><a href="${supplyHub}">${supply.title}</a></li><li><a href="services.html">All services &gt;&gt;</a></li></ul>
       </div>
       <div class="footer-col footer-offices">
         <h2>Offices</h2>

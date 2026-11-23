@@ -44,7 +44,7 @@ main { max-width:1240px; margin:0 auto; padding:24px 16px 140px; }
   <button type="button" data-copy>Copy my notes</button>
 </div></div>
 <main>
-  <p class="intro">Style A (studio, dark) for all 38 services, grouped as on the What We Do page. Move the pointer over each picture to see what it does. On a phone they react as they reach the middle of the screen. If a picture needs changing, write a note under it, then press "Copy my notes" and paste the text back to Claude.</p>
+  <p class="intro">Style A (studio, dark) for all 38 services and the 4 industrial supply ranges, grouped as on the What We Do page. <a href="?area=supply">Only the supply ranges</a>. Move the pointer over each picture to see what it does. On a phone they react as they reach the middle of the screen. If a picture needs changing, write a note under it, then press "Copy my notes" and paste the text back to Claude.</p>
   <div data-areas></div>
 </main>
 <div class="out" data-out><p>Copy this and paste it back to Claude:</p><textarea readonly data-text></textarea></div>
@@ -107,6 +107,12 @@ const AREAS = [
     ['it-staffing-resident-engineers', 'IT Staffing & Resident Engineers', 'staffing', ''],
     ['it-outsourcing-managed-operations', 'IT Outsourcing & Managed Operations', 'outsourcing', ''],
   ]],
+  ['supply', 'Industrial Supply', [
+    ['instrumentation', 'Instrumentation', 'gauge', ''],
+    ['electrical', 'Electrical', 'breaker', ''],
+    ['hse-safety', 'HSE & Safety', 'hardhat', ''],
+    ['mechanical', 'Mechanical & Other', 'gears', ''],
+  ]],
 ];
 // ?area=ai-data,cybersecurity shows only those areas
 const only = new URLSearchParams(location.search).get('area');
@@ -133,6 +139,7 @@ document.querySelector('[data-copy]').addEventListener('click', async () => {
 <script type="module" src="../assets/js/live/kinds-b.js"></script>
 <script type="module" src="../assets/js/live/kinds-c.js"></script>
 <script type="module" src="../assets/js/live/kinds-d.js"></script>
+<script type="module" src="../assets/js/live/kinds-supply.js"></script>
 <script type="module" src="live2/live2.js"></script>
 <script type="module">
   // fill in each picture's description from its kind, and mark the ones not made yet
