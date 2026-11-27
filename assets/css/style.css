@@ -209,14 +209,27 @@ html.has-cursor .cursor { display: block; }
 /* the links: plain text in the middle of the header; a thin line draws in under the one you point at and
    stays under the current page */
 .nav { position: absolute; left: 50%; transform: translateX(-50%); }
-.nav ul { display: flex; gap: clamp(28px, 3vw, 48px); }
+.nav ul { --nav-gap: clamp(28px, 3vw, 48px); display: flex; gap: var(--nav-gap); }
 .nav a { position: relative; display: inline-flex; padding: 10px 0; font-size: 14.5px; font-weight: 500; color: var(--fg-2); white-space: nowrap; transition: color 0.35s; }
-/* small desktops: five links between the logo and the button, so a little closer together */
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .nav ul { gap: 22px; }
+/* Our People sits last, after a thin divider in the middle of the gap */
+.nav .nav-sep { position: relative; }
+.nav .nav-sep::before { content: ""; position: absolute; left: calc(var(--nav-gap) / -2); top: 50%; width: 1px; height: 16px; translate: 0 -50%; background: var(--line-2); pointer-events: none; }
+.header.is-light .nav .nav-sep::before { background: rgba(11, 27, 43, 0.2); }
+/* laptops: seven links don't fit centred on the page, so they centre in the space between the logo and the
+   buttons, closer together, and the "Technologies" word beside the logo steps aside */
+@media (min-width: 1024px) and (max-width: 1599px) {
+  .nav { position: static; transform: none; margin: 0 auto; }
+  .header .header-end { margin-left: 0; }
+  .nav ul { --nav-gap: clamp(22px, 2.2vw, 34px); }
+}
+@media (min-width: 1024px) and (max-width: 1439px) {
   .nav a { font-size: 14px; }
-  .nav-long { display: none; }
   .brand span { display: none; }
+}
+/* small desktops: shorter labels ("QHSE", "People") and closer still */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .nav ul { --nav-gap: clamp(14px, 1.6vw, 20px); }
+  .nav-long { display: none; }
 }
 .nav a::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1.5px; border-radius: 2px; background: var(--accent);
@@ -1815,3 +1828,165 @@ html.theme-dark .mega-col li a:hover, html.theme-dark .mega-col li a:focus-visib
 html.theme-dark .mega-side { background: #10263c; }
 
 html.theme-dark .consent { box-shadow: 0 0 0 1px rgba(232, 238, 244, 0.08), 0 18px 40px -18px rgba(0, 0, 0, 0.7); }
+
+/* ==========================================================================
+   Our People (people.html): the organisation chart, and the full-page profile a face opens.
+   Drawn by assets/js/people.js. Each person has their own colour (--c): pink or blue.
+   ========================================================================== */
+/* the top: a short dark band (title and one line), so the chart starts on the first screen */
+.page-hero.pp-hero { min-height: 0; justify-content: flex-start; padding: calc(var(--header-h) + clamp(24px, 5vh, 56px)) var(--pad) calc(32px + clamp(32px, 5vh, 56px)); }
+.pp-hero .page-hero-inner { gap: clamp(16px, 2.4vh, 24px); width: min(100%, 1320px); max-width: none; margin-inline: auto; }
+.pp-hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 64px; }
+.pp-hero-row .display { margin: 0; }
+.pp-hero-row .lead { max-width: 520px; margin: 0; }
+/* a faint pink and blue glow, the colours of the profiles */
+.pp-hero-glow { position: absolute; inset: 0; pointer-events: none; background:
+  radial-gradient(38% 90% at 78% 30%, rgba(47, 127, 216, 0.22), rgba(47, 127, 216, 0) 70%),
+  radial-gradient(30% 80% at 96% 70%, rgba(224, 85, 154, 0.16), rgba(224, 85, 154, 0) 70%); }
+.sec.pp-sec { padding-top: clamp(36px, 6vh, 64px); }
+.pp-sec .sh-bar { margin-bottom: clamp(24px, 4vh, 40px); }
+.pp-chart { position: relative; }
+.pp-list { columns: 3 240px; column-gap: 32px; font-size: 14px; color: var(--ink-2); }
+.pp-list li { break-inside: avoid; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.pp-list b { color: var(--ink); font-weight: 600; }
+.pp-chart.is-live .pp-list { display: none; }
+.pp-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pp-lines path { fill: none; stroke: var(--rule-2); stroke-width: 1.25; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke 0.4s, stroke-width 0.4s, opacity 0.4s; }
+.pp-chart.has-hover .pp-lines path { opacity: 0.32; }
+.pp-chart.has-hover .pp-lines path.on { opacity: 1; stroke: var(--c); stroke-width: 2; }
+.pp-labels { position: absolute; inset: 0; pointer-events: none; }
+.pp-lb { position: absolute; translate: -50% 0; padding: 9px 8px 2px; background: var(--paper); white-space: nowrap; text-align: center; font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+.pp-lb small { display: block; font: 500 10.5px/1.35 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); }
+.pp-lb.ceo { font: 600 16px/1.25 var(--display); }
+/* members and group leads: smaller names that wrap inside their column, no paper behind them */
+.pp-lb.mem, .pp-lb.lead { width: 104px; padding: 7px 0 0; background: none; white-space: normal; font-size: 12px; line-height: 1.2; }
+.pp-lb.mem small, .pp-lb.lead small { margin-top: 2px; font-size: 9px; letter-spacing: 0.04em; color: var(--ink-3); }
+.pp-lb.head { padding-top: 8px; }
+/* a department's name over its heads */
+.pp-dt { position: absolute; translate: -50% 0; padding: 3px 9px; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule-2); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+/* a group: a soft panel round its people, its name and how many */
+.pp-grps { position: absolute; inset: 0; pointer-events: none; }
+.pp-grp { position: absolute; border-radius: 18px; background: color-mix(in oklab, var(--ink) 4%, var(--paper)); box-shadow: inset 0 0 0 1px var(--rule); }
+.pp-gl { position: absolute; left: 14px; right: 12px; top: 11px; display: flex; align-items: center; gap: 8px; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.pp-gl i { margin-left: auto; min-width: 20px; padding: 2px 6px; border-radius: 999px; background: #e0559a; color: #fff; font-style: normal; text-align: center; letter-spacing: 0; }
+.pp-gn { position: absolute; left: 14px; right: 12px; top: 29px; font-size: 10.5px; line-height: 1.25; color: var(--ink-3); }
+.pp-nd.off { display: none; }
+/* the country switch */
+.pp-switch { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 clamp(18px, 3vh, 28px); }
+.pp-switch button { display: grid; gap: 2px; padding: 10px 18px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--rule-2); text-align: left; color: var(--ink-2); transition: background-color 0.3s, color 0.3s, box-shadow 0.3s; }
+.pp-switch button b { font: 600 17px/1.1 var(--display); color: inherit; }
+.pp-switch button span { font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.pp-switch button:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.pp-switch button[aria-selected="true"] { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+.pp-switch button[aria-selected="true"] span { color: color-mix(in oklab, var(--on-ink) 70%, transparent); }
+.pp-chart.pre .pp-nd, .pp-chart.pre .pp-lines, .pp-chart.pre .pp-labels, .pp-chart.pre .pp-grps { opacity: 0; }
+/* a face: a circle in its colour, the cut-out's head rising out of the top */
+.pp-nd { position: absolute; z-index: 1; border-radius: 50%; transition: transform 0.5s var(--ease), opacity 0.4s, filter 0.4s; }
+/* a ring in the person's colour round the circle, under the cut-out, so the head pops out over it */
+.pp-nd .pan { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--c); transition: box-shadow 0.4s; }
+.pp-sbg { position: absolute; inset: 0; background:
+  radial-gradient(60% 55% at 22% 18%, color-mix(in oklab, var(--c) 55%, #ffffff) 0%, rgba(255, 255, 255, 0) 70%),
+  radial-gradient(60% 60% at 88% 82%, color-mix(in oklab, var(--c) 38%, #ffffff) 0%, rgba(255, 255, 255, 0) 70%),
+  radial-gradient(55% 50% at 78% 12%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+  color-mix(in oklab, var(--c) 16%, #f8f6fa); }
+/* the cut-out shows inside the circle, and above it only the head: everything beside the circle fades out, so
+   the face reads as a round badge, not an oval. The box runs 60% above the circle (its centre sits at 68.75%
+   down), and the photo is 134% of the circle's height (83.75% of the box). */
+.pp-nd .clip, .pf-sf .clip { position: absolute; inset: -60% 0 0 0;
+  -webkit-mask-image: radial-gradient(circle closest-side at 50% 68.75%, #000 calc(100% - 1px), rgba(0, 0, 0, 0) 100%), linear-gradient(#000 37.5%, rgba(0, 0, 0, 0) 46%);
+  mask-image: radial-gradient(circle closest-side at 50% 68.75%, #000 calc(100% - 1px), rgba(0, 0, 0, 0) 100%), linear-gradient(#000 37.5%, rgba(0, 0, 0, 0) 46%); }
+.pp-nd .clip img, .pf-sf .clip img { position: absolute; left: 50%; bottom: 0; width: auto; height: 83.75%; aspect-ratio: 3 / 4; max-width: none; translate: -50% 0; }
+.pp-nd .clip img { filter: drop-shadow(0 6px 8px rgba(11, 27, 43, 0.22)); }
+/* no photo yet (the ERP chart can be published before every photo is in): the initials, in the person's colour */
+.pp-ini { position: absolute; inset: 0; display: grid; place-items: center; font: 600 1em/1 var(--display); letter-spacing: -0.02em; color: var(--c); }
+.pf-sf .pp-ini { font-size: 13px; }
+.pf-hero--ini { display: grid; place-items: end center; }
+.pf-hero--ini span { display: grid; place-items: center; width: min(52vh, 34vw); aspect-ratio: 1; margin-bottom: 14vh; border-radius: 50%; background: color-mix(in oklab, var(--c) 22%, transparent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--c) 70%, transparent); font: 600 clamp(64px, 12vw, 180px)/1 var(--display); color: #fff; }
+.pp-nd.me { z-index: 3; transform: scale(1.12); }
+.pp-nd.me .pan { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6.5px var(--c), 0 16px 32px -12px rgba(11, 27, 43, 0.5); }
+.pp-chart.has-hover .pp-nd:not(.lit) { opacity: 0.42; filter: saturate(0.35); }
+/* resting on a face: the tile fills with its colour from the bottom and a thin bar grows; then the page opens */
+.pp-nd.arming { transform: scale(1.16); }
+.pp-nd::after { content: ""; position: absolute; z-index: 3; left: 28%; bottom: 13%; width: 0; height: 3px; border-radius: 3px; background: var(--c); opacity: 0; pointer-events: none; }
+.pp-nd.arming::after { opacity: 1; animation: pp-bar 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.pp-nd .pan::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(to top, color-mix(in oklab, var(--c) 62%, transparent), color-mix(in oklab, var(--c) 12%, transparent)); }
+.pp-nd.arming .pan::after { animation: pp-fill 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+@keyframes pp-bar { to { width: 44%; } }
+@keyframes pp-fill { to { height: 100%; } }
+.pp-hint { display: flex; align-items: center; gap: 10px; margin-top: 22px; color: var(--ink-3); }
+.pp-hint::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--cyan-ink); box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 9px var(--cyan-ink); }
+
+/* the full-page profile: Aurora dark, the person's colour glowing behind their cut-out */
+.pf { position: fixed; inset: 0; z-index: 330; color: #fff; --pf-pad: clamp(18px, 3.4vw, 48px); }
+.pf[hidden] { display: none; }
+.pf-stage { position: absolute; inset: 0; overflow: hidden; background: #050d18; }
+.pf-l { position: absolute; inset: 0; overflow: hidden; }
+.pf-l > * { position: absolute; }
+.pf-bg { inset: 0; background: #050d18; }
+.pf-aur { inset: -10%; filter: blur(60px); opacity: 0.75; }
+.pf-aur i { position: absolute; border-radius: 50%; }
+.pf-aur i:nth-child(1) { left: 48%; top: 8%; width: 46vw; height: 46vw; background: color-mix(in oklab, var(--c) 78%, #0b1e33); animation: pp-drift1 18s ease-in-out infinite alternate; }
+.pf-aur i:nth-child(2) { left: 70%; top: 52%; width: 36vw; height: 36vw; background: color-mix(in oklab, var(--c) 55%, #0b1e33); animation: pp-drift2 22s ease-in-out infinite alternate; }
+.pf-aur i:nth-child(3) { left: 6%; top: 58%; width: 34vw; height: 34vw; background: color-mix(in oklab, var(--c) 40%, #1a2a6b); animation: pp-drift1 26s ease-in-out infinite alternate-reverse; }
+@keyframes pp-drift1 { to { transform: translate(-6vw, 5vh) scale(1.12); } }
+@keyframes pp-drift2 { to { transform: translate(5vw, -6vh) scale(0.9); } }
+.pf-word { left: 50%; top: 9vh; translate: -50% 0; font: 800 clamp(120px, 24vw, 420px)/0.8 var(--display); font-stretch: 125%; letter-spacing: -0.05em; text-transform: uppercase; white-space: nowrap; color: rgba(255, 255, 255, 0.08); -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.16); filter: blur(2px);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 34%, #000 58%); mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 34%, #000 58%); }
+.pf-crowd { inset: 0; }
+.pf-crowd img { position: absolute; bottom: 0; width: auto; height: auto; aspect-ratio: 3 / 4; max-width: none; translate: -50% 0; filter: blur(7px) brightness(0.42) saturate(0.6); opacity: 0.7; }
+.pf-crowd .c0 { left: 88%; height: 58vh; }
+.pf-crowd .c1 { left: 40%; height: 50vh; }
+.pf-crowd .c2 { left: 14%; height: 44vh; }
+.pf-hero { left: 64%; bottom: 0; height: 94vh; aspect-ratio: 3 / 4; translate: -50% 0; transform-origin: 50% 100%; }
+.pf-hero img { width: 100%; height: 100%; max-width: none; filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.5)); }
+.live .pf-hero { animation: pp-kb 16s ease-out forwards; }
+@keyframes pp-kb { to { transform: scale(1.06); } }
+.pf-info { left: 7vw; top: 46%; width: min(560px, 42vw); translate: 0 -50%; }
+.pf-kick { display: flex; align-items: center; gap: 10px; color: color-mix(in oklab, var(--c) 45%, #ffffff); letter-spacing: 0.12em; }
+.pf-kick i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.pf-name { margin-top: 18px; font: 600 clamp(44px, 6vw, 104px)/0.9 var(--display); font-stretch: 118%; letter-spacing: -0.04em; text-transform: uppercase; text-wrap: balance; }
+.pf-role { margin-top: 16px; font-size: clamp(16px, 1.3vw, 20px); opacity: 0.75; }
+.pf-bio { margin-top: 16px; max-width: 42ch; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.6; opacity: 0.9; }
+.pf-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.pf-skills li { padding: 6px 12px; border-radius: 99px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); font-size: 13px; }
+.pf-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 480px; margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+.pf-facts dt { font: 500 10px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.55; }
+.pf-facts dd { margin: 5px 0 0; font-size: 14px; font-weight: 600; }
+.pf-li { display: inline-flex; align-items: center; height: 40px; margin-top: 22px; padding: 0 18px; border-radius: 99px; background: #fff; color: #0b1b2b; font-size: 13.5px; font-weight: 500; }
+.pf .pf-rv { opacity: 0; transform: translateY(20px); transition: opacity 0.45s var(--ease), transform 0.55s var(--ease); transition-delay: calc(var(--d, 0) * 0.45ms); }
+.pf .live .pf-rv { opacity: 1; transform: none; }
+.pf-ln { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.06em; margin-bottom: -0.06em; white-space: nowrap; }
+.pf-ltr { display: inline-block; transform: translateY(108%); transition: transform 0.6s var(--ease); transition-delay: calc(var(--k) * 12ms + 50ms); }
+.pf .live .pf-ltr { transform: none; }
+.pf-top { position: absolute; z-index: 5; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: 16px var(--pf-pad); }
+.pf-back { height: 40px; padding: 0 16px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); font-size: 13.5px; font-weight: 500; backdrop-filter: blur(8px); }
+.pf-back:hover { background: #fff; color: #0b1b2b; }
+.pf-count { margin-left: auto; opacity: 0.6; }
+.pf-arr { position: absolute; z-index: 5; top: 46%; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); translate: 0 -50%; }
+.pf-arr:hover { background: #fff; color: #0b1b2b; }
+.pf-arr.prev { left: 16px; }
+.pf-arr.next { right: 16px; }
+.pf-arr svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pf-strip { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: flex-end; gap: clamp(10px, 1.6vw, 24px); padding: 36px var(--pf-pad) 14px; background: linear-gradient(rgba(5, 13, 24, 0), rgba(5, 13, 24, 0.85) 55%); }
+.pf-sg { display: grid; justify-items: center; gap: 20px; }
+.pf-sg-name { font: 500 9.5px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.55; white-space: nowrap; }
+.pf-sg-faces { display: flex; gap: 6px; }
+.pf-sf { position: relative; width: 42px; height: 42px; border-radius: 50%; opacity: 0.6; transition: transform 0.4s var(--ease), opacity 0.3s; }
+.pf-sf:hover, .pf-sf.on { opacity: 1; transform: translateY(-4px) scale(1.12); }
+.pf-sf .pan { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; box-shadow: 0 0 0 2px #050d18, 0 0 0 3.5px var(--c); }
+.pf-sf.on .pan { box-shadow: 0 0 0 2px #050d18, 0 0 0 4.5px var(--c); }
+@media (max-width: 760px) {
+  .pf-word { top: 14vh; font-size: 34vw; }
+  .pf-crowd, .pf-arr { display: none; }
+  .pf-hero { left: 50%; height: 56vh; bottom: 70px; }
+  .pf-info { left: 6vw; right: 6vw; top: 12vh; width: auto; translate: none; }
+  .pf-name { margin-top: 8px; font-size: 38px; }
+  .pf-role { margin-top: 6px; font-size: 15px; }
+  .pf-bio { display: -webkit-box; margin-top: 8px; overflow: hidden; font-size: 14px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .pf-skills, .pf-facts, .pf-li { display: none; }
+  .pf-strip { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .pf-sf { width: 36px; height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-aur i, .live .pf-hero { animation: none; }
+}

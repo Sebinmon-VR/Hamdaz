@@ -42,6 +42,8 @@
     if (lenis) on ? lenis.stop() : lenis.start();
     else doc.style.overflow = on ? 'hidden' : '';
   };
+  // for page scripts that open a full-screen layer (people.js)
+  window.hzLockScroll = lockScroll;
   const scrollToEl = (target, offset = -96) => {
     if (lenis) lenis.scrollTo(target, { offset, duration: 1.4 });
     else if (typeof target === 'number') window.scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' });

@@ -33,6 +33,8 @@ export const NAV = [
   // bar: the top bar's label; on small desktops it shortens to "QHSE" so six links fit beside the button
   { href: 'quality.html', label: 'Quality & QHSE', bar: '<span class="nav-long">Quality &amp;&nbsp;</span>QHSE', key: 'quality' },
   { href: 'careers.html', label: 'Careers', key: 'careers' },
+  // sep: a thin divider before it in the top bar; bar: false would keep a page out of the top bar
+  { href: 'people.html', label: 'Our People', bar: '<span class="nav-long">Our&nbsp;</span>People', key: 'people', sep: true },
   { href: 'contact.html', label: 'Contact Us', key: 'contact' },
 ];
 
@@ -96,10 +98,10 @@ export const clock = (o) => `<span class="clock" data-clock="${o.tz}" data-clock
 
 function header(active) {
   // the bar links to the sections; Contact is the button beside it (the logo goes home)
-  const links = NAV.filter((n) => n.key !== 'home' && n.key !== 'contact')
+  const links = NAV.filter((n) => n.key !== 'home' && n.key !== 'contact' && n.bar !== false)
     .map((n) => (n.key === 'services'
       ? `<li class="nav-mega"><a href="${n.href}"${active === n.key ? ' aria-current="page"' : ''}>${n.label}</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="mega" aria-label="Show all services" data-mega-btn>${icon('chevron-down')}</button></li>`
-      : `<li><a href="${n.href}"${active === n.key ? ' aria-current="page"' : ''}>${n.bar || n.label}</a></li>`))
+      : `<li${n.sep ? ' class="nav-sep"' : ''}><a href="${n.href}"${active === n.key ? ' aria-current="page"' : ''}>${n.bar || n.label}</a></li>`))
     .join('');
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="header" data-header>

@@ -839,3 +839,62 @@ export const linkedinFeature = {
 };
 // the company page's job listings, linked from the careers page
 export const linkedinJobs = 'https://www.linkedin.com/company/hamdaz-technologies/jobs/';
+
+/* ---------- Our People (people.html) ----------
+   The organisation chart, from the September 2026 organogram (UAE and India). The live copy is kept in
+   the Hamdaz ERP (HR -> Organisation): people.js reads what HR publishes there when the page loads, and
+   the build reads it too. This copy is only used when the ERP has nothing published or cannot be reached.
+   Photos are added in the ERP (its cut-out tool); until then each face shows the person's initials.
+   teams: a department (parent null, office 'ad' UAE | 'in' India) or a group inside one (parent: its id).
+   list: name, title, team (an id below; null for the CEO), office ('ad' Abu Dhabi | 'in' Kerala),
+   level (2 the CEO, 1 the head of a department or the lead of a group, 0 member), colour ('pink' | 'blue'),
+   img (a photo URL, or null for initials), bio, skills, linkedin (optional). */
+const P = (name, title, team, office, level, colour = 'blue') => ({ name, title, team, office, level, colour, img: null, bio: '', skills: [], linkedin: null });
+export const people = {
+  sample: false,
+  teams: [
+    { id: 'sales', name: 'Sales', short: 'Sales', parent: null, office: 'ad', note: null },
+    { id: 'ops', name: 'Business Operations', short: 'Business Operations', parent: null, office: 'ad', note: null },
+    { id: 'tech', name: 'Technicians', short: 'Technicians', parent: 'ops', office: 'ad', note: null },
+    { id: 'ithse', name: 'IT & HSE', short: 'IT & HSE', parent: 'ops', office: 'ad', note: null },
+    { id: 'adnoc', name: 'IT Team · ADNOC', short: 'ADNOC', parent: 'ops', office: 'ad', note: null },
+    { id: 'mbzuh', name: 'IT Operations · MBZUH', short: 'MBZUH', parent: 'ops', office: 'ad', note: null },
+    { id: 'technology', name: 'Technology', short: 'Technology', parent: null, office: 'in', note: null },
+    { id: 'finance', name: 'Finance', short: 'Finance', parent: null, office: 'in', note: null },
+    { id: 'proposals', name: 'Proposal Engineers', short: 'Proposal Engineers', parent: 'finance', office: 'in', note: 'Technical reporting: Althaf Hussein, VP Technology' },
+    { id: 'ai', name: 'AI Engineering', short: 'AI Engineering', parent: 'finance', office: 'in', note: null },
+    { id: 'hr', name: 'Human Resources', short: 'HR', parent: null, office: 'in', note: null },
+  ],
+  list: [
+    P('Jishad Mohammed', 'Chief Executive Officer', null, 'ad', 2),
+    P('Joyal Joy', 'Sales Manager', 'sales', 'ad', 1),
+    P('Mazin Ali', 'Sales Manager', 'sales', 'ad', 1),
+    P('Hisham Arackal', 'Business Operations', 'ops', 'ad', 1),
+    P('Shiyas', 'Technician Supervisor', 'tech', 'ad', 1),
+    P('Joshy', 'Technician', 'tech', 'ad', 0),
+    P('Nihal', 'Technician', 'tech', 'ad', 0),
+    P('Sabith', 'Technician', 'tech', 'ad', 0),
+    P('Rishad', 'Technician', 'tech', 'ad', 0),
+    P('Dhamodhar', 'IT Support Engineer', 'ithse', 'ad', 0),
+    P('Shaniba', 'IT & HSE Officer', 'ithse', 'ad', 0, 'pink'),
+    P('Amir Hosni Elderbi', 'ADNOC site', 'adnoc', 'ad', 0),
+    P('Shiji Kunhambu Koodali', 'ADNOC site', 'adnoc', 'ad', 0),
+    P('Saleh Saeed', 'MBZUH site', 'mbzuh', 'ad', 0),
+    P('Razi Saeed', 'MBZUH site', 'mbzuh', 'ad', 0),
+    P('Arun Raj', 'MBZUH site', 'mbzuh', 'ad', 0),
+    P('Fatima Al Khelfani', 'MBZUH site', 'mbzuh', 'ad', 0, 'pink'),
+    P('Fatme Abubakar', 'MBZUH site', 'mbzuh', 'ad', 0, 'pink'),
+    P('Mohamed Hamid', 'MBZUH site', 'mbzuh', 'ad', 0),
+    P('Althaf Hussein', 'VP Technology', 'technology', 'in', 1),
+    P('Sujeel', 'Finance Manager', 'finance', 'in', 1),
+    P('Jasna', 'Proposal Engineer', 'proposals', 'in', 0, 'pink'),
+    P('Rameeza', 'Proposal Engineer', 'proposals', 'in', 0, 'pink'),
+    P('Feba', 'Proposal Engineer', 'proposals', 'in', 0, 'pink'),
+    P('Fasna', 'Proposal Engineer', 'proposals', 'in', 0, 'pink'),
+    P('Haleema', 'Proposal Engineer', 'proposals', 'in', 0, 'pink'),
+    P('Sebin', 'AI Engineering Lead', 'ai', 'in', 0),
+    P('Krishnenthu', 'AI Engineer', 'ai', 'in', 0, 'pink'),
+    P('Ashna Jayaram', 'Chief HR Officer', 'hr', 'in', 1, 'pink'),
+    P('Shibith', 'Payroll Officer', 'hr', 'in', 0),
+  ],
+};

@@ -1,5 +1,5 @@
 import { about, whoWeAre } from '../data.mjs';
-import { pageHero, content, head, facts, tone, sentences, pad2, techStrip, contactSection } from '../components.mjs';
+import { pageHero, content, head, facts, tone, sentences, pad2, techStrip, contactSection, tlink } from '../components.mjs';
 import { ldScript, orgNode, officeNodes, breadcrumbNode } from '../blocks.mjs';
 
 const hero = pageHero({ crumb: 'Who We Are', eyebrow: about.title, title: 'Who We Are', text: about.intro, scene: 'network' });
@@ -14,6 +14,7 @@ const intro = `<section class="sec">
       <div class="about-copy">
         <p data-reveal>${s[2]}</p>
         <p class="about-strong" data-reveal>We craft intelligent solutions that propel your business forward.</p>
+        <p data-reveal>${tlink('Meet our people', 'people.html')}</p>
         ${facts()}
       </div>
     </div>
