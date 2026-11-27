@@ -7,8 +7,12 @@ export const site = {
   short: 'Hamdaz',
   url: 'https://hamdaz.com',
   description:
-    'Hamdaz redefine excellence in Managed Software Services. With a focus on innovation and efficiency, we offer a comprehensive suite of solutions tailored to meet the diverse needs of businesses across various industries.',
+    'Hamdaz Technologies is an Abu Dhabi system integrator for AI, cloud, cybersecurity, MCC-certified CCTV and ELV, audio visual, networking and software development. We design, install and support the technology organisations run on, across the UAE.',
 };
+
+// The theme a first visit opens in: 'light' is the main look (the dark hero over light content), 'dark' turns the
+// content dark too. The switch in the header lets anyone change it, and remembers their choice in that browser.
+export const siteTheme = 'light';
 
 // Careers: open roles come live from the Hamdaz ERP (hamdaz-2.0, app/hr/public.py). When HR posts an
 // opening there and ticks "publicly listed", it shows on careers.html with no rebuild; its application
@@ -32,7 +36,7 @@ export const enquiry = {
 // Advertising and analytics cookies wait for the visitor's "Accept" (Consent Mode); see assets/js/track.js.
 export const tracking = {
   ads: '', // 'AW-123456789'
-  analytics: '', // 'G-XXXXXXXXXX', optional
+  analytics: 'G-116FSSGKQY', // Google Analytics 4, property "hamdaz.com" (developer.hamdaz@gmail.com)
   // one Google Ads conversion per kind of contact; leave a label empty to skip that one
   conversions: {
     lead: '', // the contact form, sent
@@ -60,9 +64,10 @@ export const contact = {
       coords: '24.45° N · 54.38° E',
       entity: 'HAMDAZTECH TECHNOLOGY SERVICES LLC',
       lines: ['PO Box. 5758, Office 22 | 2nd Floor,', 'Millennium Tower, OPP. Hamdan Centre,', 'Hamdan Street, Abu Dhabi, U. A. E.'],
+      // the first number is the main one (search listings, header, Google Business Profile)
       phones: [
-        { label: '+971 23090211', tel: '+97123090211' },
         { label: '+971 26265780', tel: '+97126265780' },
+        { label: '+971 23090211', tel: '+97123090211' },
       ],
       map: 'https://www.google.com/maps/search/?api=1&query=Millennium+Tower+Hamdan+Street+Abu+Dhabi',
       postal: { street: 'Office 22, 2nd Floor, Millennium Tower, Hamdan Street', locality: 'Abu Dhabi', region: 'Abu Dhabi', pobox: '5758', country: 'AE' },
@@ -207,7 +212,7 @@ export const services = [
   },
   {
     slug: 'partner-services-msft-azure-aws-gcp-oci',
-    title: 'Partner Services – MSFT Azure, AWS, GCP, OCI',
+    title: 'Partner Services – Microsoft Azure, AWS, GCP, OCI',
     summary: 'Specializing in partner services, our consultancy ensures optimal utilization of cloud platforms.',
     intro: 'Specializing in partner services, our consultancy ensures optimal utilization of cloud platforms. Our key focus areas include:',
     items: [
@@ -661,6 +666,9 @@ export const serviceBySlug = Object.fromEntries(services.map((s) => [s.slug, s])
 export const categoryOf = Object.fromEntries(categories.flatMap((c) => c.services.map((slug) => [slug, c])));
 export const svcUrl = (slug) => `service/${slug}/`;
 export const areaUrl = (id) => `services/${id}/`;
+// the industrial supply ranges (src/content/capabilities.mjs supplyAreas): one page each, and a section on What We Do
+export const supplyUrl = (id) => `supply/${id}/`;
+export const supplyHub = 'services.html#supply';
 export const defaultServiceCta = 'Unlock Infinite Possibilities with Our Services : Explore Managed Services Now!';
 
 // "Our Managed Services" on the original homepage
@@ -831,3 +839,62 @@ export const linkedinFeature = {
 };
 // the company page's job listings, linked from the careers page
 export const linkedinJobs = 'https://www.linkedin.com/company/hamdaz-technologies/jobs/';
+
+/* ---------- Our People (people.html) ----------
+   The organisation chart, from the September 2026 organogram (UAE and India). The live copy is kept in
+   the Hamdaz ERP (HR -> Organisation): people.js reads what HR publishes there when the page loads, and
+   the build reads it too. This copy is only used when the ERP has nothing published or cannot be reached.
+   Photos are added in the ERP (its cut-out tool); until then each face shows the person's initials.
+   teams: a department (parent null, office 'ad' UAE | 'in' India) or a group inside one (parent: its id).
+   list: name, title, team (an id below; null for the CEO), office ('ad' Abu Dhabi | 'in' Kerala),
+   level (2 the CEO, 1 the head of a department or the lead of a group, 0 member), colour ('pink' | 'blue'),
+   img (a photo URL, or null for initials), bio, skills, linkedin (optional). */
+const P = (name, title, team, office, level, colour = 'blue') => ({ name, title, team, office, level, colour, img: null, bio: '', skills: [], linkedin: null });
+export const people = {
+  sample: false,
+  teams: [
+    { id: 'sales', name: 'Sales', short: 'Sales', parent: null, office: 'ad', note: null },
+    { id: 'ops', name: 'Business Operations', short: 'Business Operations', parent: null, office: 'ad', note: null },
+    { id: 'tech', name: 'Technicians', short: 'Technicians', parent: 'ops', office: 'ad', note: null },
+    { id: 'ithse', name: 'IT & HSE', short: 'IT & HSE', parent: 'ops', office: 'ad', note: null },
+    { id: 'adnoc', name: 'IT Team · ADNOC', short: 'ADNOC', parent: 'ops', office: 'ad', note: null },
+    { id: 'mbzuh', name: 'IT Operations · MBZUH', short: 'MBZUH', parent: 'ops', office: 'ad', note: null },
+    { id: 'technology', name: 'Technology', short: 'Technology', parent: null, office: 'in', note: null },
+    { id: 'finance', name: 'Finance', short: 'Finance', parent: null, office: 'in', note: null },
+    { id: 'proposals', name: 'Proposal Engineers', short: 'Proposal Engineers', parent: 'finance', office: 'in', note: 'Technical reporting: Althaf Hussein, VP Technology' },
+    { id: 'ai', name: 'AI Engineering', short: 'AI Engineering', parent: 'finance', office: 'in', note: null },
+    { id: 'hr', name: 'Human Resources', short: 'HR', parent: null, office: 'in', note: null },
+  ],
+  list: [
+    P('Jishad Mohammed', 'Chief Executive Officer', null, 'ad', 2),
+    P('Joyal Joy', 'Sales Manager', 'sales', 'ad', 1),
+    P('Mazin Ali', 'Sales Manager', 'sales', 'ad', 1),
+    P('Hisham Arackal', 'Business Operations', 'ops', 'ad', 1),
+    P('Shiyas', 'Technician Supervisor', 'tech', 'ad', 1),
+    P('Joshy', 'Technician', 'tech', 'ad', 0),
+    P('Nihal', 'Technician', 'tech', 'ad', 0),
+    P('Sabith', 'Technician', 'tech', 'ad', 0),
+    P('Rishad', 'Technician', 'tech', 'ad', 0),
+    P('Dhamodhar', 'IT Support Engineer', 'ithse', 'ad', 0),
+    P('Shaniba', 'IT & HSE Officer', 'ithse', 'ad', 0, 'pink'),
+    P('Amir Hosni Elderbi', 'ADNOC site', 'adnoc', 'ad', 0),
+    P('Shiji Kunhambu Koodali', 'ADNOC site', 'adnoc', 'ad', 0),
+    P('Saleh Saeed', 'MBZUH site', 'mbzuh', 'ad', 0),
+    P('Razi Saeed', 'MBZUH site', 'mbzuh', 'ad', 0),
+    P('Arun Raj', 'MBZUH site', 'mbzuh', 'ad', 0),
+    P('Fatima Al Khelfani', 'MBZUH site', 'mbzuh', 'ad', 0, 'pink'),
+    P('Fatme Abubakar', 'MBZUH site', 'mbzuh', 'ad', 0, 'pink'),
+    P('Mohamed Hamid', 'MBZUH site', 'mbzuh', 'ad', 0),
+    P('Althaf Hussein', 'VP Technology', 'technology', 'in', 1),
+    P('Sujeel', 'Finance Manager', 'finance', 'in', 1),
+    P('Jasna', 'Proposal Engineer', 'proposals', 'in', 0, 'pink'),
+    P('Rameeza', 'Proposal Engineer', 'proposals', 'in', 0, 'pink'),
+    P('Feba', 'Proposal Engineer', 'proposals', 'in', 0, 'pink'),
+    P('Fasna', 'Proposal Engineer', 'proposals', 'in', 0, 'pink'),
+    P('Haleema', 'Proposal Engineer', 'proposals', 'in', 0, 'pink'),
+    P('Sebin', 'AI Engineering Lead', 'ai', 'in', 0),
+    P('Krishnenthu', 'AI Engineer', 'ai', 'in', 0, 'pink'),
+    P('Ashna Jayaram', 'Chief HR Officer', 'hr', 'in', 1, 'pink'),
+    P('Shibith', 'Payroll Officer', 'hr', 'in', 0),
+  ],
+};

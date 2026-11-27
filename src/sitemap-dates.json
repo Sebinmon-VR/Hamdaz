@@ -1,0 +1,278 @@
+{
+ "": {
+  "hash": "7e0532577effcbaf",
+  "date": "2026-11-27"
+ },
+ "404.html": {
+  "hash": "4e01666684b31695",
+  "date": "2026-11-27"
+ },
+ "about.html": {
+  "hash": "c9498dee4f95936b",
+  "date": "2026-11-27"
+ },
+ "careers.html": {
+  "hash": "ba6d58ef11a0719c",
+  "date": "2026-11-27"
+ },
+ "certifications.html": {
+  "hash": "a44ee7a6e3f82455",
+  "date": "2026-11-27"
+ },
+ "contact.html": {
+  "hash": "ebffefd22dd2f142",
+  "date": "2026-11-27"
+ },
+ "insights.html": {
+  "hash": "2d5041dabf8c7a7d",
+  "date": "2026-11-27"
+ },
+ "insights/choose-video-conferencing-platform-meeting-rooms/": {
+  "hash": "acf482b7ca100c89",
+  "date": "2026-11-27"
+ },
+ "insights/mcc-approved-cctv-abu-dhabi/": {
+  "hash": "6ed288af69849fb1",
+  "date": "2026-11-27"
+ },
+ "insights/ransomware-resilience-endpoint-security-backup-gap/": {
+  "hash": "5ac0c9098bc8b2c8",
+  "date": "2026-11-27"
+ },
+ "job.html": {
+  "hash": "d3eccfde8ec918b3",
+  "date": "2026-11-27"
+ },
+ "partners.html": {
+  "hash": "78c026e3678c0d72",
+  "date": "2026-11-27"
+ },
+ "people.html": {
+  "hash": "26c7370b2a2821c4",
+  "date": "2026-11-27"
+ },
+ "privacy.html": {
+  "hash": "119387be44dbb0a5",
+  "date": "2026-11-27"
+ },
+ "projects.html": {
+  "hash": "b74a240bb9e13ecf",
+  "date": "2026-11-27"
+ },
+ "quality.html": {
+  "hash": "e2df6ef9526a2f52",
+  "date": "2026-11-27"
+ },
+ "service/access-control-gate-barriers/": {
+  "hash": "097dd7b890e75006",
+  "date": "2026-11-27"
+ },
+ "service/anpr-intercom-car-parks/": {
+  "hash": "02199879549bd8a8",
+  "date": "2026-11-27"
+ },
+ "service/av-setup-meeting-room-solutions/": {
+  "hash": "81c50bf757d49c00",
+  "date": "2026-11-27"
+ },
+ "service/bot-services/": {
+  "hash": "2aae9ad2895c7cc3",
+  "date": "2026-11-27"
+ },
+ "service/business-process-automation-and-digital-transformation-services/": {
+  "hash": "78a54a0062f05672",
+  "date": "2026-11-27"
+ },
+ "service/cctv-video-surveillance/": {
+  "hash": "0332911f433714fb",
+  "date": "2026-11-27"
+ },
+ "service/cloud-services-migration/": {
+  "hash": "bb663c4bc2660d9d",
+  "date": "2026-11-27"
+ },
+ "service/custom-software-web-development/": {
+  "hash": "2df45bfa8ad37440",
+  "date": "2026-11-27"
+ },
+ "service/cyber-assessment-audit/": {
+  "hash": "43b8f4801c949215",
+  "date": "2026-11-27"
+ },
+ "service/data-analytics-predictive-services/": {
+  "hash": "f4f98f462513181a",
+  "date": "2026-11-27"
+ },
+ "service/data-center-infrastructure-services/": {
+  "hash": "ab2947c10bc6a976",
+  "date": "2026-11-27"
+ },
+ "service/data-centre-power-cooling/": {
+  "hash": "4e8e94b983fba1b6",
+  "date": "2026-11-27"
+ },
+ "service/digital-twin/": {
+  "hash": "291d311d9dc96ed1",
+  "date": "2026-11-27"
+ },
+ "service/education-services/": {
+  "hash": "1dec7c890fda244d",
+  "date": "2026-11-27"
+ },
+ "service/enterprise-networking-wifi/": {
+  "hash": "efabe439ab7f7232",
+  "date": "2026-11-27"
+ },
+ "service/erp-solutions/": {
+  "hash": "5b5150af39edd8d5",
+  "date": "2026-11-27"
+ },
+ "service/generative-ai/": {
+  "hash": "b45ed3b20f1d532c",
+  "date": "2026-11-27"
+ },
+ "service/healthcare-services/": {
+  "hash": "ed25c60225cdc29f",
+  "date": "2026-11-27"
+ },
+ "service/immersive-smart-spaces/": {
+  "hash": "86ae7f77c729f367",
+  "date": "2026-11-27"
+ },
+ "service/information-security-services/": {
+  "hash": "e470ea0b777f7ced",
+  "date": "2026-11-27"
+ },
+ "service/it-ot-services/": {
+  "hash": "55c988fa729b8f34",
+  "date": "2026-11-27"
+ },
+ "service/it-outsourcing-managed-operations/": {
+  "hash": "da49612f533750f1",
+  "date": "2026-11-27"
+ },
+ "service/it-staffing-resident-engineers/": {
+  "hash": "23962badc95e7ce6",
+  "date": "2026-11-27"
+ },
+ "service/lms-elearning-platforms/": {
+  "hash": "056f43c9b34c717d",
+  "date": "2026-11-27"
+ },
+ "service/managed-ai-secops/": {
+  "hash": "f97caf7be402a7b9",
+  "date": "2026-11-27"
+ },
+ "service/managed-services/": {
+  "hash": "f90f9d5d3589bacd",
+  "date": "2026-11-27"
+ },
+ "service/meeting-rooms-video-conferencing/": {
+  "hash": "d68c6f757af9a9b1",
+  "date": "2026-11-27"
+ },
+ "service/mobile-app-development/": {
+  "hash": "875b9778654a5df0",
+  "date": "2026-11-27"
+ },
+ "service/network-services-cabling-structured-cabling/": {
+  "hash": "9e98cc24e2c823c0",
+  "date": "2026-11-27"
+ },
+ "service/partner-services-msft-azure-aws-gcp-oci/": {
+  "hash": "a6626328cdb9afc1",
+  "date": "2026-11-27"
+ },
+ "service/pro-audio-pa-systems/": {
+  "hash": "80cc19226472cd6d",
+  "date": "2026-11-27"
+ },
+ "service/ransomware-resilience/": {
+  "hash": "99de4c1f24c54f43",
+  "date": "2026-11-27"
+ },
+ "service/retail-implementation-services/": {
+  "hash": "8a17621198af4bcb",
+  "date": "2026-11-27"
+ },
+ "service/rpa-robotic-process-automation/": {
+  "hash": "f99c60f157e9fa9a",
+  "date": "2026-11-27"
+ },
+ "service/smart-farming/": {
+  "hash": "60e73a7d373aa65f",
+  "date": "2026-11-27"
+ },
+ "service/video-walls-digital-signage/": {
+  "hash": "b4bc54e9c2c54a95",
+  "date": "2026-11-27"
+ },
+ "service/zero-trust-identity-data-security/": {
+  "hash": "f86fe178ffbf3ec6",
+  "date": "2026-11-27"
+ },
+ "service/zoho-sap-vodoo-crm-salesforce/": {
+  "hash": "9afbb34f73b5f50e",
+  "date": "2026-11-27"
+ },
+ "services.html": {
+  "hash": "3e83c353f6314f18",
+  "date": "2026-11-27"
+ },
+ "services/ai-data/": {
+  "hash": "2e9a42127c0d4699",
+  "date": "2026-11-27"
+ },
+ "services/audio-visual/": {
+  "hash": "6e8853aebb5614a1",
+  "date": "2026-11-27"
+ },
+ "services/cloud-infrastructure/": {
+  "hash": "19eacb73646c750d",
+  "date": "2026-11-27"
+ },
+ "services/cybersecurity/": {
+  "hash": "9bffed7ff5b5a73f",
+  "date": "2026-11-27"
+ },
+ "services/elv-security/": {
+  "hash": "5774bdf4bb379574",
+  "date": "2026-11-27"
+ },
+ "services/industry/": {
+  "hash": "cad5414aae372ee2",
+  "date": "2026-11-27"
+ },
+ "services/network-wifi/": {
+  "hash": "fedaab3476fec5d5",
+  "date": "2026-11-27"
+ },
+ "services/software-development/": {
+  "hash": "53133007a826c334",
+  "date": "2026-11-27"
+ },
+ "services/staffing/": {
+  "hash": "6b2eeeeff5eb8234",
+  "date": "2026-11-27"
+ },
+ "solutions.html": {
+  "hash": "ff941afb72f62e8e",
+  "date": "2026-11-27"
+ },
+ "supply/electrical/": {
+  "hash": "7dfdd266a34ba36c",
+  "date": "2026-11-27"
+ },
+ "supply/hse-safety/": {
+  "hash": "9e4d8a6520608f08",
+  "date": "2026-11-27"
+ },
+ "supply/instrumentation/": {
+  "hash": "8290acdcddf0a595",
+  "date": "2026-11-27"
+ },
+ "supply/mechanical/": {
+  "hash": "26c6d088a7bf89f4",
+  "date": "2026-11-27"
+ }
+}

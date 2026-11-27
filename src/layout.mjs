@@ -1,19 +1,25 @@
-import { site, contact, services, categories, serviceBySlug, industries, waLink, svcUrl, areaUrl, tracking } from './data.mjs';
+import { site, siteTheme, contact, services, categories, serviceBySlug, industries, waLink, svcUrl, areaUrl, supplyUrl, supplyHub, tracking } from './data.mjs';
+import { supply, supplyAreas } from './content/capabilities.mjs';
 import { icon } from './icons.mjs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+// the theme a first visit opens in (siteTheme in data.mjs); the head script applies it, or the visitor's own choice
+const THEME = siteTheme === 'light' ? 'light' : 'dark';
 
 // The Google tag, when `tracking` in data.mjs has an Ads id. Consent defaults to "denied" before the tag loads
 // (Consent Mode), so no advertising or analytics cookie is set until the visitor accepts; a choice made earlier
 // is applied here, before the first hit. Ids and labels are checked so a typo cannot break out of the script.
 const AW = /^AW-\d{6,14}$/.test(tracking.ads) ? tracking.ads : '';
-const GA = AW && /^G-[A-Z0-9]{4,14}$/.test(tracking.analytics) ? tracking.analytics : '';
+const GA = /^G-[A-Z0-9]{4,14}$/.test(tracking.analytics) ? tracking.analytics : '';
+const TAG = AW || GA; // Analytics works on its own too, so search traffic can be measured without an Ads account
 const CONV = Object.fromEntries(Object.entries(tracking.conversions).filter(([, v]) => /^[A-Za-z0-9_-]{4,40}$/.test(v)));
 if (tracking.ads && !AW) console.warn('  ! tracking.ads in src/data.mjs is not an AW-123456789 id, so no Google tag is added');
 const GRANT = "{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'}";
-const googleTag = AW
-  ? `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.hzTag=${JSON.stringify({ ads: AW, conv: CONV })};gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});try{if(localStorage.getItem('hz-consent')==='granted')gtag('consent','update',${GRANT})}catch(e){}gtag('set','ads_data_redaction',true);gtag('set','url_passthrough',true);gtag('js',new Date());gtag('config','${AW}');${GA ? `gtag('config','${GA}');` : ''}</script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=${AW}"></script>
+const googleTag = TAG
+  ? `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.hzTag=${JSON.stringify({ ads: AW, conv: CONV })};gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});try{if(localStorage.getItem('hz-consent')==='granted')gtag('consent','update',${GRANT})}catch(e){}gtag('set','ads_data_redaction',true);gtag('set','url_passthrough',true);gtag('js',new Date());${AW ? `gtag('config','${AW}');` : ''}${GA ? `gtag('config','${GA}');` : ''}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=${TAG}"></script>
 `
   : '';
 
@@ -27,6 +33,8 @@ export const NAV = [
   // bar: the top bar's label; on small desktops it shortens to "QHSE" so six links fit beside the button
   { href: 'quality.html', label: 'Quality & QHSE', bar: '<span class="nav-long">Quality &amp;&nbsp;</span>QHSE', key: 'quality' },
   { href: 'careers.html', label: 'Careers', key: 'careers' },
+  // sep: a thin divider before it in the top bar; bar: false would keep a page out of the top bar
+  { href: 'people.html', label: 'Our People', bar: '<span class="nav-long">Our&nbsp;</span>People', key: 'people', sep: true },
   { href: 'contact.html', label: 'Contact Us', key: 'contact' },
 ];
 
@@ -56,7 +64,8 @@ const SHORT = {
 };
 export const shortName = (slug) => SHORT[slug] || serviceBySlug[slug].title.replace(/ Services$/, '');
 
-// The "What We Do" mega menu: every service area with its services, and a way in when you are not sure
+// The "What We Do" mega menu: every service area with its services, the industrial supply ranges, and a way in
+// when you are not sure
 function mega() {
   const office = contact.offices[0];
   return `<div class="megamenu" id="mega" data-mega>
@@ -66,6 +75,10 @@ function mega() {
         <a class="mega-cat" href="${areaUrl(c.id)}">${icon(c.icon)}<span>${c.title}</span></a>
         <ul>${c.services.map((slug) => `<li><a href="${svcUrl(slug)}">${shortName(slug)}</a></li>`).join('')}</ul>
       </div>`).join('\n      ')}
+      <div class="mega-col">
+        <a class="mega-cat" href="${supplyHub}">${icon('factory')}<span>${supply.title}</span></a>
+        <ul>${supplyAreas.map((a) => `<li><a href="${supplyUrl(a.id)}">${a.title}</a></li>`).join('')}</ul>
+      </div>
     </div>
     <aside class="mega-side">
       <p class="mono">Not sure where to start?</p>
@@ -75,7 +88,7 @@ function mega() {
       <ul class="mega-certs" aria-label="Certifications">
         <li>MCC certified · Abu Dhabi</li><li>ISO 9001 · 14001 · 45001</li><li>ICV certified · ADNOC supplier</li>
       </ul>
-      <p class="mega-contact"><a href="tel:${office.phones[office.phones.length - 1].tel}">${icon('phone')}${office.phones[office.phones.length - 1].label}</a><a href="mailto:${contact.email}">${icon('mail')}${contact.email}</a></p>
+      <p class="mega-contact"><a href="tel:${office.phones[0].tel}">${icon('phone')}${office.phones[0].label}</a><a href="mailto:${contact.email}">${icon('mail')}${contact.email}</a></p>
     </aside>
   </div>
 </div>`;
@@ -85,16 +98,17 @@ export const clock = (o) => `<span class="clock" data-clock="${o.tz}" data-clock
 
 function header(active) {
   // the bar links to the sections; Contact is the button beside it (the logo goes home)
-  const links = NAV.filter((n) => n.key !== 'home' && n.key !== 'contact')
+  const links = NAV.filter((n) => n.key !== 'home' && n.key !== 'contact' && n.bar !== false)
     .map((n) => (n.key === 'services'
       ? `<li class="nav-mega"><a href="${n.href}"${active === n.key ? ' aria-current="page"' : ''}>${n.label}</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="mega" aria-label="Show all services" data-mega-btn>${icon('chevron-down')}</button></li>`
-      : `<li><a href="${n.href}"${active === n.key ? ' aria-current="page"' : ''}>${n.bar || n.label}</a></li>`))
+      : `<li${n.sep ? ' class="nav-sep"' : ''}><a href="${n.href}"${active === n.key ? ' aria-current="page"' : ''}>${n.bar || n.label}</a></li>`))
     .join('');
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="header" data-header>
   <a class="brand" href="index.html" aria-label="${site.name}, home"><img src="assets/img/logo.svg" width="176" height="136" alt=""><span>Technologies</span></a>
   <nav class="nav" aria-label="Primary"><ul>${links}</ul></nav>
   <div class="header-end">
+    <button class="theme-sw" type="button" role="switch" aria-checked="${THEME === 'dark'}" aria-label="Dark theme" title="Switch between the light and dark theme" data-theme-btn><span class="theme-sw-knob" aria-hidden="true"></span>${icon('sun')}${icon('moon')}</button>
     <a class="pill" href="contact.html"${active === 'contact' ? ' aria-current="page"' : ''} data-magnetic>Contact Now ${icon('arrow-up-right')}</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn><span class="menu-btn-label">Menu</span><span class="menu-btn-lines"><i></i><i></i></span></button>
   </div>
@@ -107,7 +121,7 @@ ${mega()}
     ).join('')}</ol></nav>
     <div class="menu-side">
       <p class="mono">What We Do</p>
-      <ul class="menu-services">${categories.map((c) => `<li><a href="${areaUrl(c.id)}">${c.title}</a></li>`).join('')}<li><a href="services.html">All ${services.length} services &gt;&gt;</a></li></ul>
+      <ul class="menu-services">${categories.map((c) => `<li><a href="${areaUrl(c.id)}">${c.title}</a></li>`).join('')}<li><a href="${supplyHub}">${supply.title}</a></li><li><a href="services.html">All ${services.length} services &gt;&gt;</a></li></ul>
       <p class="mono">How We Do</p>
       <ul class="menu-services">${industries.map((i) => `<li><a href="solutions.html#${i.slug}">${i.title}</a></li>`).join('')}</ul>
     </div>
@@ -138,7 +152,7 @@ function footer() {
       </nav>
       <div class="footer-col">
         <h2>Services</h2>
-        <ul>${categories.map((c) => `<li><a href="${areaUrl(c.id)}">${c.title}</a></li>`).join('')}<li><a href="services.html">All services &gt;&gt;</a></li></ul>
+        <ul>${categories.map((c) => `<li><a href="${areaUrl(c.id)}">${c.title}</a></li>`).join('')}<li><a href="${supplyHub}">${supply.title}</a></li><li><a href="services.html">All services &gt;&gt;</a></li></ul>
       </div>
       <div class="footer-col footer-offices">
         <h2>Offices</h2>
@@ -181,8 +195,25 @@ function curtain(name = '') {
 </div>`;
 }
 
-// a version stamp for the stylesheet and scripts, new on every build, so browsers fetch the latest copies
-const V = Date.now().toString(36);
+// a version stamp for the stylesheet and scripts: a hash of their contents, so it only changes when they do (pages
+// stay byte-for-byte the same between builds when nothing changed, which keeps the sitemap's dates honest)
+const V = (() => {
+  const h = createHash('sha1');
+  for (const dir of ['assets/css', 'assets/js']) {
+    const base = new URL(`../${dir}/`, import.meta.url);
+    for (const f of readdirSync(base, { recursive: true }).map(String).sort()) {
+      const p = new URL(f.replace(/\\/g, '/'), base);
+      if (statSync(p).isFile()) h.update(f).update(readFileSync(p));
+    }
+  }
+  return h.digest('hex').slice(0, 10);
+})();
+
+// the social-card image's size, for the images whose size is known (the site card and the service photos)
+const ogSize = (img) => {
+  const [w, h] = /\/assets\/img\/og\.png/.test(img) ? [1200, 630] : /\/assets\/img\/svc\//.test(img) ? [1200, 800] : [];
+  return w ? `<meta property="og:image:width" content="${w}">\n<meta property="og:image:height" content="${h}">\n` : '';
+};
 
 // SEO head: `title` gets " – Hamdaz" added (or pass `fullTitle` to set it exactly), `description` is the
 // meta description, `image` an absolute social-card image, `ogType` 'website' or 'article'.
@@ -199,7 +230,8 @@ export function layout({ path = '', title, fullTitle: ft = '', description = sit
 ${base ? `<base href="${base}">\n` : ''}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
-${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${url}">
+<meta name="robots" content="${noindex ? 'noindex' : 'index, follow, max-image-preview:large, max-snippet:-1'}">
+<link rel="canonical" href="${url}">
 <meta name="theme-color" content="#061423">
 <meta property="og:type" content="${ogType}">
 <meta property="og:locale" content="en_AE">
@@ -208,7 +240,11 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${image}">
+${ogSize(image)}<meta property="og:image:alt" content="${esc(fullTitle)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(fullTitle)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${image}">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/img/favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -216,7 +252,7 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/css/style.css?v=${V}">
-${googleTag}<script>(function(d){var r=d.documentElement;r.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('reduce')}else{r.classList.add('anim');setTimeout(function(){if(!r.classList.contains('ready'))r.classList.remove('anim')},4000)}try{if(sessionStorage.getItem('hz-nav')){r.classList.add('from-nav');setTimeout(function(){if(!r.classList.contains('ready'))r.classList.remove('from-nav')},3000)}}catch(e){}})(document)</script>
+${googleTag}<script>(function(d){var r=d.documentElement,t;r.classList.add('js');try{t=localStorage.getItem('hz-theme')}catch(e){}if(t!=='light'&&t!=='dark')t='${THEME}';if(t==='dark')r.classList.add('theme-dark');if(matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('reduce')}else{r.classList.add('anim');setTimeout(function(){if(!r.classList.contains('ready'))r.classList.remove('anim')},4000)}try{if(sessionStorage.getItem('hz-nav')){r.classList.add('from-nav');setTimeout(function(){if(!r.classList.contains('ready'))r.classList.remove('from-nav')},3000)}}catch(e){}})(document)</script>
 ${three ? '<link rel="modulepreload" href="assets/vendor/three.module.min.js">\n' : ''}<script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/lenis.min.js" defer></script>

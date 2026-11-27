@@ -1,4 +1,4 @@
-import { site, contact, heroNodes, helpCta, gpt, technologies, services, serviceBySlug, featuredServices, products, industries, whoWeAre, needs, waLink, clientGroups, clientLogos, partners, partnerLogos, svcUrl, isoCerts, linkedinFeature } from './data.mjs';
+import { site, contact, heroNodes, helpCta, gpt, technologies, services, serviceBySlug, featuredServices, products, industries, whoWeAre, needs, waLink, clientGroups, clientLogos, partners, partnerLogos, svcUrl, supplyUrl, isoCerts, linkedinFeature } from './data.mjs';
 import { linkedinNews } from './content/linkedin.mjs';
 import { icon } from './icons.mjs';
 import { clock } from './layout.mjs';
@@ -6,7 +6,10 @@ import { clock } from './layout.mjs';
 const [uae, india] = contact.offices;
 export const sentences = (t) => t.split(/(?<=\.)\s+/);
 export const pad2 = (n) => String(n).padStart(2, '0');
-export const svcImg = (s) => `assets/img/svc/${s.slug}.webp`;
+// SVC_PHOTOS: raise it whenever the service photos are replaced, so browsers holding the old ones (images are
+// cached for 30 days) fetch the new files
+export const SVC_PHOTOS = 2;
+export const svcImg = (s) => `assets/img/svc/${s.slug}.webp?v=${SVC_PHOTOS}`;
 // the live picture drawn for a card on the home page (assets/js/cards.js); the photo is the fallback without WebGL
 export const card3d = {
   'generative-ai': 'core',
@@ -20,6 +23,21 @@ export const card3d = {
   'schools-and-educational-institutions': 'school',
   'online-education': 'laptop',
   sports: 'ball',
+};
+// the live picture on each What We Do card (assets/js/svc-live.js and the objects in assets/js/live/); the photo is the
+// fallback without WebGL, and they are only drawn where the page loads svc-live.js (the What We Do page and the
+// service pages, where it also replaces the photo beside the overview)
+export const svcLive = {
+  'generative-ai': 'genai', 'bot-services': 'bot', 'data-analytics-predictive-services': 'analytics',
+  'business-process-automation-and-digital-transformation-services': 'bpa', 'rpa-robotic-process-automation': 'rpa', 'digital-twin': 'twin',
+  'managed-ai-secops': 'soc', 'cyber-assessment-audit': 'audit', 'zero-trust-identity-data-security': 'zerotrust', 'ransomware-resilience': 'vault', 'information-security-services': 'padlock',
+  'cloud-services-migration': 'cloud', 'partner-services-msft-azure-aws-gcp-oci': 'partner', 'data-center-infrastructure-services': 'server', 'managed-services': 'managed', 'it-ot-services': 'itot',
+  'cctv-video-surveillance': 'cctv', 'access-control-gate-barriers': 'barrier', 'anpr-intercom-car-parks': 'anpr', 'data-centre-power-cooling': 'cooling',
+  'meeting-rooms-video-conferencing': 'meetset', 'video-walls-digital-signage': 'videowall', 'pro-audio-pa-systems': 'proaudio', 'immersive-smart-spaces': 'immersive', 'av-setup-meeting-room-solutions': 'projector',
+  'enterprise-networking-wifi': 'wifi', 'network-services-cabling-structured-cabling': 'cabling',
+  'custom-software-web-development': 'code', 'erp-solutions': 'erp', 'lms-elearning-platforms': 'lms', 'zoho-sap-vodoo-crm-salesforce': 'crm', 'mobile-app-development': 'mobile',
+  'education-services': 'education', 'healthcare-services': 'health', 'retail-implementation-services': 'retail', 'smart-farming': 'farming',
+  'it-staffing-resident-engineers': 'staffing', 'it-outsourcing-managed-operations': 'outsourcing',
 };
 const card3dAttr = (slug) => (card3d[slug] ? ` data-card3d="${card3d[slug]}"` : '');
 export const productImg = (p) => `assets/img/products/${p.slug}.webp`;
@@ -59,7 +77,7 @@ export function pageHero({ crumb, eyebrow, title, text, scene, hero = 'chip' }) 
   <div class="page-hero-inner">
     <p class="mono crumbs"><a href="index.html">Home</a> <span aria-hidden="true">/</span> ${crumb}</p>
     <p class="mono eyebrow">(${eyebrow})</p>
-    <h1 class="display" data-split>${title}</h1>
+    <h1 class="display${title.replace(/<[^>]*>/g, '').length > 32 ? ' display--long' : ''}" data-split>${title}</h1>
     ${text ? `<p class="lead" data-reveal>${text}</p>` : ''}
   </div>
   <div class="page-hero-foot mono" aria-hidden="true"><span>Scroll</span><span>${uae.city} — ${india.city}</span></div>
@@ -108,19 +126,44 @@ export function intro({ art = false } = {}) {
 }
 
 /* ---------- Managed services, as cards (What We Do) ---------- */
-// a service as a card: its image, title, summary and main areas; hovering it lists everything included.
-// It links to the service's own page (service/<slug>/).
+// a service as a card: its photo on the left (its live picture on the What We Do page), fading into the card under
+// its number, title, summary and two main areas. It links to the service's own page (service/<slug>/), which shows the same photo (svcImg).
 export const svcCard = (s, i) => {
   const areas = s.items.map(([name]) => name).filter((n) => !/^latest technolog/i.test(n));
   return `<a class="svc-card" href="${svcUrl(s.slug)}" data-reveal>
-        <span class="svc-media">${tone(svcImg(s))}<span class="svc-num">${pad2(i + 1)}</span>
-          <span class="svc-pop"><span class="svc-pop-label">What's included</span><span class="svc-pop-list">${s.items.map(([name]) => `<span>${name}</span>`).join('')}</span></span>
-        </span>
+        <span class="svc-media"${svcLive[s.slug] ? ` data-live="${svcLive[s.slug]}"` : ''}>${tone(svcImg(s))}</span>
         <span class="svc-body">
+          <span class="svc-num">${pad2(i + 1)}</span>
           <span class="svc-title">${s.title}</span>
           <span class="svc-text">${s.summary}</span>
-          <span class="svc-tags">${areas.slice(0, 3).map((n) => `<span class="svc-tag">${n}</span>`).join('')}</span>
+          <span class="svc-tags">${areas.slice(0, 2).map((n) => `<span class="svc-tag">${n}</span>`).join('')}</span>
           <span class="svc-foot"><span>Explore service</span>${go}</span>
+        </span>
+      </a>`;
+};
+
+/* ---------- Capabilities and industrial supply (src/content/capabilities.mjs) ---------- */
+// SUPPLY_PHOTOS: raise it whenever a supply range's photo (assets/img/supply/<id>.webp and .jpg) is replaced
+export const SUPPLY_PHOTOS = 1;
+export const supplyImg = (a, ext = 'webp') => `assets/img/supply/${a.id}.${ext}?v=${SUPPLY_PHOTOS}`;
+// each supply range's live picture (assets/js/live/kinds-supply.js), drawn over its photo like svcLive
+export const supplyLive = { instrumentation: 'gauge', electrical: 'breaker', 'hse-safety': 'hardhat', mechanical: 'gears' };
+// a plain list of what an area or supply range covers, each line with a tick; cols: 2 beside text, 3 full width
+export const capList = (items, cols = 2) =>
+  `<ul class="cap-list cap-list--${cols}" data-reveal>${items.map((t) => `<li>${icon('check')}<span>${t}</span></li>`).join('')}</ul>`;
+// the one-line "Our focus" that closes a capability statement
+export const capFocus = (text) => `<div class="cap-focus" data-reveal><p class="sp-kh">Our focus</p><p class="cap-focus-text">${text}</p></div>`;
+// a supply range as a card, in the same form as svcCard (photo fading into the text), linking to its page
+export const supplyCard = (a, i) => {
+  const items = a.groups.flatMap((g) => g.items);
+  return `<a class="svc-card" href="${supplyUrl(a.id)}" data-reveal>
+        <span class="svc-media"${supplyLive[a.id] ? ` data-live="${supplyLive[a.id]}"` : ''}>${tone(supplyImg(a))}</span>
+        <span class="svc-body">
+          <span class="svc-num">${pad2(i + 1)}</span>
+          <span class="svc-title">${a.title}</span>
+          <span class="svc-text">${a.summary}</span>
+          <span class="svc-tags">${items.slice(0, 2).map((n) => `<span class="svc-tag">${n}</span>`).join('')}</span>
+          <span class="svc-foot"><span>Explore ${items.length} product lines</span>${go}</span>
         </span>
       </a>`;
 };
