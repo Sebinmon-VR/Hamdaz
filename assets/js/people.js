@@ -1,8 +1,9 @@
 /* Our People (people.html)
-   The organisation chart: two country charts under one CEO (the UAE and India). Each has departments
-   (Sales, Business Operations, Finance…), each department one or more heads, people of its own, and groups
-   inside it (Technicians, IT & HSE…), each group with an optional lead. A switch above the chart picks the
-   country. The chart draws itself the first time it comes into view. Resting on a face (or clicking it)
+   The organisation chart: one chart, the CEO at the top and every department of the UAE and India under
+   them (Sales, Business Operations, Finance…), each department one or more heads, people of its own, and
+   groups inside it (Technicians, IT & HSE…), each group with an optional lead. When the departments are
+   too wide for the page side by side, the widest ones put their groups on more than one row. The chart
+   draws itself the first time it comes into view. Resting on a face (or clicking it)
    opens that person's full-page profile, which grows out of their circle; a strip of everyone along the
    bottom moves between people.
    Data: the chart HR publishes in the Hamdaz ERP (hamdaz-2.0, HR -> Organisation), read live from
@@ -54,7 +55,6 @@
 
   function start(D) {
     const OFFICE = { ad: 'Abu Dhabi', in: 'Kerala' };
-    const COUNTRY = { ad: 'UAE', in: 'India' };
     const PINK = '#e0559a', BLUE = '#2f7fd8';
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const $ = (s, el = document) => el.querySelector(s);
@@ -74,9 +74,8 @@
     const groupOf = (p) => { const t = teamById(p.team); return t && t.parent ? t : null; };
     // the people a department shows, in chart order: heads, its own people, then each group's lead and people
     const peopleOf = (d) => [...heads(d.id), ...members(d.id), ...groupsOf(d).flatMap((g) => [...heads(g.id), ...members(g.id)])];
-    const countries = ['ad', 'in'].filter((c) => depts.some((d) => d.office === c));
-    const deptsIn = (c) => depts.filter((d) => !c || !d.office || d.office === c);
-    let country = countries[0] || null;
+    // everyone on the chart, in chart order
+    const shown = [CEO, ...depts.flatMap(peopleOf)];
 
     // a photo from the ERP, a built-in sample, or none yet (then the initials show)
     const src = (p) => (p.img !== undefined ? p.img : p.photo ? `assets/img/people/${p.photo}.webp` : null);
@@ -85,12 +84,6 @@
       ? `<span class="pan"><span class="pp-sbg"></span></span><span class="clip"><img src="${esc(src(p))}" alt="" decoding="async"></span>`
       : `<span class="pan"><span class="pp-sbg"></span><span class="pp-ini">${esc(initials(p.name))}</span></span>`);
 
-    /* ---------------------------------------------------------------- the switch and counts */
-    const inView = (c) => [CEO, ...deptsIn(c).flatMap(peopleOf)];
-    if (countries.length > 1) {
-      root.insertAdjacentHTML('beforebegin', `<div class="pp-switch" role="tablist" aria-label="Country">${countries.map((c) =>
-        `<button type="button" role="tab" data-country="${c}" aria-selected="${c === country}"><b>${COUNTRY[c]}</b><span class="mono">${OFFICE[c]} · ${inView(c).length - 1} + CEO</span></button>`).join('')}</div>`);
-    }
     document.querySelectorAll('[data-pp-count]').forEach((el) => { el.textContent = String(P.length); });
 
     /* ---------------------------------------------------------------- the chart */
@@ -98,7 +91,10 @@
       + P.map((p) => `<button type="button" class="pp-nd" data-pid="${p.i}" style="--c:${p.c}" aria-label="${esc(p.name)}, ${esc(p.title)}: open profile">${tile(p)}</button>`).join(''));
     root.classList.add('is-live');
     const grps = $('.pp-grps', root), svg = $('.pp-lines', root), labels = $('.pp-labels', root), nodes = $$('.pp-nd', root);
-    let lastW = 0, shown = [];
+    let lastW = 0;
+    // someone whose team is not on the chart has no place on it
+    const on = new Set(shown.map((p) => p.i));
+    nodes.forEach((n) => n.classList.toggle('off', !on.has(+n.dataset.pid)));
 
     function elbow(a, b, r, my) {
       const dx = b.x - a.x;
@@ -106,14 +102,24 @@
       const s = Math.sign(dx), rr = Math.max(0, Math.min(r, Math.abs(dx) / 2, my - a.y, b.y - my));
       return `M${a.x} ${a.y}V${my - rr}Q${a.x} ${my} ${a.x + s * rr} ${my}H${b.x - s * rr}Q${b.x} ${my} ${b.x} ${my + rr}V${b.y}`;
     }
+    // a line through these points, its corners rounded
+    function route(pts, r) {
+      let d = `M${pts[0][0]} ${pts[0][1]}`;
+      for (let j = 1; j < pts.length - 1; j++) {
+        const [ax, ay] = pts[j - 1], [bx, by] = pts[j], [nx, ny] = pts[j + 1];
+        const l1 = Math.hypot(bx - ax, by - ay), l2 = Math.hypot(nx - bx, ny - by);
+        const rr = Math.min(r, l1 / 2, l2 / 2);
+        if (rr < 0.5) { d += `L${bx} ${by}`; continue; }
+        d += `L${bx - ((bx - ax) / l1) * rr} ${by - ((by - ay) / l1) * rr}Q${bx} ${by} ${bx + ((nx - bx) / l2) * rr} ${by + ((ny - by) / l2) * rr}`;
+      }
+      const [lx, ly] = pts[pts.length - 1];
+      return `${d}L${lx} ${ly}`;
+    }
 
     function layout() {
       const W = root.clientWidth;
       lastW = W;
-      const ds = deptsIn(country);
-      shown = inView(country);
-      const on = new Set(shown.map((p) => p.i));
-      nodes.forEach((n) => n.classList.toggle('off', !on.has(+n.dataset.pid)));
+      const ds = depts;
 
       // a department's blocks: its own people (no panel), then each group (a panel)
       const blocksOf = (d) => {
@@ -123,23 +129,52 @@
           ...groupsOf(d).map((g) => ({ team: g, lead: heads(g.id), people: members(g.id), panel: true })),
         ].filter((b) => b.lead.length + b.people.length);
       };
-      const B = { ceo: 96, head: 74, lead: 60, mem: 52, headCell: 132, memCell: 108, pad: 14, gapB: 18, gapD: 44, panelMin: 150 };
+      const B = { ceo: 96, head: 74, lead: 60, mem: 52, headCell: 120, memCell: 108, pad: 14, gapB: 18, gapD: 36, panelMin: 150, trunk: 16, gapR: 40 };
       const colsOf = (b) => (b.people.length >= 3 ? 2 : Math.max(1, b.people.length, b.lead.length));
       const widthOf = (b, k) => Math.max(colsOf(b) * B.memCell * k + (b.panel ? 2 * B.pad * k : 0), b.panel ? B.panelMin * k : 0, b.lead.length * B.memCell * k + (b.panel ? 2 * B.pad * k : 0));
+      // a department's blocks in rows of at most `per`; a later row's line comes down its left side
+      const per = new Map(ds.map((d) => [d.id, Math.max(1, blocksOf(d).length)]));
+      const rowsOf = (d) => { const bs = blocksOf(d), n = per.get(d.id), out = []; for (let j = 0; j < bs.length; j += n) out.push(bs.slice(j, j + n)); return out; };
+      const rowW = (row, k) => row.reduce((s, b) => s + widthOf(b, k), 0) + Math.max(0, row.length - 1) * B.gapB * k;
+      const rowsW = (rs, k) => rs.reduce((m, r) => Math.max(m, rowW(r, k)), 0);
       const deptW = (d, k) => {
-        const bs = blocksOf(d);
-        const sum = bs.reduce((s, b) => s + widthOf(b, k), 0) + Math.max(0, bs.length - 1) * B.gapB * k;
-        return Math.max(Math.max(1, heads(d.id).length) * B.headCell * k, sum);
+        const rs = rowsOf(d);
+        return Math.max(Math.max(1, heads(d.id).length) * B.headCell * k, rowsW(rs, k) + (rs.length > 1 ? 2 * B.trunk * k : 0));
       };
-      const total = ds.reduce((s, d) => s + deptW(d, 1), 0) + Math.max(0, ds.length - 1) * B.gapD;
-      let k = Math.min(1, (W - 8) / total);
+      const total = () => ds.reduce((s, d) => s + deptW(d, 1), 0) + Math.max(0, ds.length - 1) * B.gapD;
+      // the next smaller row length that gives n blocks one more row
+      const fewer = (n, c) => { for (let r = Math.ceil(n / c) + 1; r <= n; r++) if (Math.ceil(n / r) < c) return Math.ceil(n / r); return 1; };
+      // roughly how tall a block and a department come out, to choose which department wraps
+      const hOf = (b) => (b.panel ? 42 + (b.team.note ? 26 : 0) : 0) + (b.lead.length ? 120 : 0) + Math.ceil(b.people.length / colsOf(b)) * 122;
+      const deptH = (d) => rowsOf(d).reduce((s, r, j) => s + (j ? B.gapR : 0) + Math.max(...r.map(hOf)), 0);
+      const chartH = () => Math.max(0, ...ds.map(deptH));
+      // too wide to sit side by side at a readable size: departments wrap their groups onto more rows,
+      // one step at a time, each time the one that leaves the chart shortest (then the one that saves most)
+      const KMIN = 0.88;
+      while (total() * KMIN > W - 8) {
+        let best = null;
+        ds.forEach((d) => {
+          const was = per.get(d.id);
+          if (was < 2) return;
+          const w0 = deptW(d, 1);
+          per.set(d.id, fewer(blocksOf(d).length, was));
+          const h = chartH(), saved = w0 - deptW(d, 1);
+          per.set(d.id, was);
+          if (!best || h < best.h || (h === best.h && saved > best.saved)) best = { d, h, saved };
+        });
+        if (!best) break;
+        per.set(best.d.id, fewer(blocksOf(best.d).length, per.get(best.d.id)));
+      }
+      let k = Math.min(1, (W - 8) / total());
       const narrow = W < 700 || k < 0.62;
       if (narrow) k = Math.min(1, W / 420);
 
       const box = (s) => s * k * 0.88;
       const over = 0.3;
       const put = (p, x, y, s) => { const w = box(s); Object.assign(nodes[p.i].style, { left: `${x - w / 2}px`, top: `${y - w / 2}px`, width: `${w}px`, height: `${w}px`, fontSize: `${Math.round(w * 0.3)}px` }); };
-      const name = (p, x, y, cls = '') => `<span class="pp-lb${cls}" style="left:${x}px;top:${y}px">${esc(p.name)}<small>${esc(p.title)}</small></span>`;
+      // a person's name fits their column, so neighbours' names and titles don't run together
+      const lbW = narrow ? 104 : Math.min(104, B.memCell * k - 6);
+      const name = (p, x, y, cls = '', w = cls === ' mem' || cls === ' lead' ? lbW : 0) => `<span class="pp-lb${cls}" style="left:${x}px;top:${y}px${w ? `;width:${w}px;white-space:normal` : ''}">${esc(p.name)}<small>${esc(p.title)}</small></span>`;
       let lines = '', lab = '', panels = '';
       const ceoW = box(B.ceo);
       const cx = W / 2, cy = 8 + ceoW * over + ceoW / 2;
@@ -192,24 +227,31 @@
           hs.forEach((h, j) => {
             const hx = dx + (j - (hs.length - 1) / 2) * B.headCell * k;
             put(h, hx, hy, B.head);
-            lab += name(h, hx, hy + headW / 2 + 4, ' head');
+            // heads side by side (Sales has two) share the department's width
+            lab += name(h, hx, hy + headW / 2 + 4, ' head', hs.length > 1 ? B.headCell * k - 6 : 0);
             lines += `<path data-to="${h.i}" style="--c:${h.c}" pathLength="1" d="${elbow({ x: cx, y: cy }, { x: hx, y: hy }, 16, bus)}"/>`;
           });
-          const bs = blocksOf(d);
-          const top = hy + headW / 2 + labelH + 34, bus2 = top - 18;
-          const sum = bs.reduce((s, b) => s + widthOf(b, k), 0) + Math.max(0, bs.length - 1) * B.gapB * k;
-          let bx = dx - sum / 2;
-          bs.forEach((b) => {
-            const bw = widthOf(b, k), mid = bx + bw / 2;
-            const ids = [...b.lead, ...b.people].map((p) => p.i).join(',');
-            // to the top of a group's panel, or to the face of a person of the department itself
-            const to = b.panel ? { x: mid, y: top } : { x: mid, y: top + memW * over + memW / 2 + 4 };
-            lines += `<path data-to="${ids}" style="--c:${(b.lead[0] || b.people[0]).c}" pathLength="1" d="${elbow({ x: dx, y: hy }, to, 14, bus2)}"/>`;
-            const h = block(b, bx, top, bw, colsOf(b));
-            bottom = Math.max(bottom, top + h);
-            bx += bw + B.gapB * k;
+          const rs = rowsOf(d);
+          let top = hy + headW / 2 + labelH + 34;
+          const bus2 = top - 18, xt = dx - rowsW(rs, k) / 2 - B.trunk * k;
+          rs.forEach((row, ri) => {
+            let bx = dx - rowW(row, k) / 2, rowH = 0;
+            row.forEach((b) => {
+              const bw = widthOf(b, k), mid = bx + bw / 2;
+              const ids = [...b.lead, ...b.people].map((p) => p.i).join(',');
+              // to the top of a group's panel, or to the face of a person of the department itself
+              const to = b.panel ? { x: mid, y: top } : { x: mid, y: top + memW * over + memW / 2 + 4 };
+              const path = ri === 0
+                ? elbow({ x: dx, y: hy }, to, 14, bus2)
+                : route([[dx, hy], [dx, bus2], [xt, bus2], [xt, top - 18], [mid, top - 18], [to.x, to.y]], 14);
+              lines += `<path data-to="${ids}" style="--c:${(b.lead[0] || b.people[0]).c}" pathLength="1" d="${path}"/>`;
+              rowH = Math.max(rowH, block(b, bx, top, bw, colsOf(b)));
+              bx += bw + B.gapB * k;
+            });
+            bottom = Math.max(bottom, top + rowH);
+            top += rowH + B.gapR;
           });
-          if (!bs.length) bottom = Math.max(bottom, hy + headW / 2 + labelH);
+          if (!rs.length) bottom = Math.max(bottom, hy + headW / 2 + labelH);
           x += w + B.gapD * k;
         });
       } else {
@@ -271,14 +313,6 @@
     new ResizeObserver(() => { if (root.clientWidth !== lastW) layout(); }).observe(root);
     let built = false;
     new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); built = true; build(); } }, { threshold: 0.15 }).observe(root);
-    $$('[data-country]').forEach((b) => b.addEventListener('click', () => {
-      if (b.dataset.country === country) return;
-      country = b.dataset.country;
-      $$('[data-country]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-      layout();
-      renderStrip();
-      if (built) build();
-    }));
     if (matchMedia('(hover: none)').matches) { const h = $('[data-pp-hint]'); if (h) h.textContent = 'Tap a face to open their profile'; }
 
     /* ---------------------------------------------------------------- the full-page profile */
@@ -325,7 +359,7 @@
       return el;
     }
     function renderStrip() {
-      const groups = [{ name: 'Leadership', ps: [CEO] }, ...deptsIn(country).map((d) => ({ name: d.short || d.name, ps: peopleOf(d) })).filter((g) => g.ps.length)];
+      const groups = [{ name: 'Leadership', ps: [CEO] }, ...depts.map((d) => ({ name: d.short || d.name, ps: peopleOf(d) })).filter((g) => g.ps.length)];
       ORDER = groups.flatMap((g) => g.ps.map((q) => q.i));
       strip.innerHTML = groups.map((g) => `<div class="pf-sg"><span class="pf-sg-name">${esc(g.name)}</span><div class="pf-sg-faces">${g.ps.map((q) => `<button type="button" class="pf-sf" data-pid="${q.i}" style="--c:${q.c}" aria-label="${esc(q.name)}">${tile(q)}</button>`).join('')}</div></div>`).join('');
       sfs = $$('.pf-sf', strip);
