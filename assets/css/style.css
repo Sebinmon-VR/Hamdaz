@@ -1863,13 +1863,13 @@ html.theme-dark .consent { box-shadow: 0 0 0 1px rgba(232, 238, 244, 0.08), 0 18
 .pp-lb.mem small, .pp-lb.lead small { margin-top: 2px; font-size: 9px; letter-spacing: 0.04em; color: var(--ink-3); }
 .pp-lb.head { padding-top: 8px; }
 /* a department's name over its heads */
-.pp-dt { position: absolute; translate: -50% 0; padding: 3px 9px; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule-2); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+.pp-dt { position: absolute; translate: -50% 0; padding: 2px 8px; background: var(--paper); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
 /* a group: a soft panel round its people, its name and how many */
 .pp-grps { position: absolute; inset: 0; pointer-events: none; }
-.pp-grp { position: absolute; border-radius: 18px; background: color-mix(in oklab, var(--ink) 4%, var(--paper)); box-shadow: inset 0 0 0 1px var(--rule); }
-.pp-gl { position: absolute; left: 14px; right: 12px; top: 11px; display: flex; align-items: center; gap: 8px; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
-.pp-gl i { margin-left: auto; min-width: 20px; padding: 2px 6px; border-radius: 999px; background: #e0559a; color: #fff; font-style: normal; text-align: center; letter-spacing: 0; }
-.pp-gn { position: absolute; left: 14px; right: 12px; top: 29px; font-size: 10.5px; line-height: 1.25; color: var(--ink-3); }
+.pp-grp { position: absolute; border-top: 1px solid var(--rule-2); }
+.pp-gl { position: absolute; left: 0; right: 0; top: 9px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.pp-gl i { font-style: normal; letter-spacing: 0; color: var(--ink-3); }
+.pp-gn { position: absolute; left: 0; right: 0; top: 26px; font-size: 10.5px; line-height: 1.25; text-align: center; color: var(--ink-3); }
 .pp-nd.off { display: none; }
 /* the country switch */
 .pp-switch { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 clamp(18px, 3vh, 28px); }
