@@ -852,6 +852,9 @@ export const linkedinJobs = 'https://www.linkedin.com/company/hamdaz-technologie
    img (a photo URL, or null for initials), bio, skills, linkedin (optional). */
 const P = (name, title, team, office, level, colour = 'blue') => ({ name, title, team, office, level, colour, img: null, bio: '', skills: [], linkedin: null });
 export const people = {
+  // false keeps Our People off the site: no people.html, and no link to it in the menus or on the About page.
+  // Set it to true to put the page back.
+  show: false,
   sample: false,
   teams: [
     { id: 'sales', name: 'Sales', short: 'Sales', parent: null, office: 'ad', note: null },

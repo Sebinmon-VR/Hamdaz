@@ -11,10 +11,10 @@ import { createHash } from 'node:crypto';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { layout } from './src/layout.mjs';
-import { site } from './src/data.mjs';
+import { site, people } from './src/data.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const pages = ['home', 'about', 'people', 'services', 'area', 'service', 'supply', 'solutions', 'projects', 'partners', 'quality', 'certifications', 'insights', 'careers', 'contact', 'privacy', 'notfound'];
+const pages = ['home', 'about', 'people', 'services', 'area', 'service', 'supply', 'solutions', 'projects', 'partners', 'quality', 'certifications', 'insights', 'careers', 'contact', 'privacy', 'notfound'].filter((p) => p !== 'people' || people.show);
 
 // leave absolute URLs, root paths, anchors, queries and other schemes (mailto:, tel:, data:) alone
 const KEEP = /^(?:[a-z][a-z0-9+.-]*:|\/|#|\?|$)/i;
@@ -41,6 +41,11 @@ for (const name of pages) {
     built.push({ ...page, changed: dates[page.path].date });
   }
   console.log(`  ✓ ${name}${Array.isArray(mod) ? ` (${mod.length} pages)` : ''}`);
+}
+// Our People switched off (people.show in src/data.mjs): a copy from an earlier build must not be deployed
+if (!people.show && existsSync(join(root, 'people.html'))) {
+  rmSync(join(root, 'people.html'));
+  console.log('  ✓ people.html removed (Our People is switched off)');
 }
 writeFileSync(datesFile, `${JSON.stringify(Object.fromEntries(Object.entries(dates).sort()), null, 1)}\n`);
 

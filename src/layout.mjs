@@ -1,4 +1,4 @@
-import { site, siteTheme, contact, services, categories, serviceBySlug, industries, waLink, svcUrl, areaUrl, supplyUrl, supplyHub, tracking } from './data.mjs';
+import { people, site, siteTheme, contact, services, categories, serviceBySlug, industries, waLink, svcUrl, areaUrl, supplyUrl, supplyHub, tracking } from './data.mjs';
 import { supply, supplyAreas } from './content/capabilities.mjs';
 import { icon } from './icons.mjs';
 import { createHash } from 'node:crypto';
@@ -36,7 +36,7 @@ export const NAV = [
   // sep: a thin divider before it in the top bar; bar: false would keep a page out of the top bar
   { href: 'people.html', label: 'Our People', bar: '<span class="nav-long">Our&nbsp;</span>People', key: 'people', sep: true },
   { href: 'contact.html', label: 'Contact Us', key: 'contact' },
-];
+].filter((n) => n.key !== 'people' || people.show); // Our People can be switched off: src/data.mjs
 
 // shorter names for the menus, where a service's full title is long
 const SHORT = {
