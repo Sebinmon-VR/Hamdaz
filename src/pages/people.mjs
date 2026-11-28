@@ -10,9 +10,12 @@ import { ldScript, breadcrumbNode } from '../blocks.mjs';
 // The build reads it too, so the page has the real team without JavaScript and for search engines.
 // Until the ERP has a published chart, the copy in src/data.mjs (people: the September 2026 organogram)
 // stands in. people.sample marks stock sample data: while it is true the page stays out of search.
+// PEOPLE_API (local builds only) points the chart at another copy of the feed, e.g. the ERP's draft preview.
+const api = process.env.PEOPLE_API || careers.api;
+
 async function fromErp() {
   try {
-    const r = await fetch(`${careers.api}/careers/people`, { signal: AbortSignal.timeout(8000) });
+    const r = await fetch(`${api}/careers/people`, { signal: AbortSignal.timeout(8000) });
     if (!r.ok) return null;
     const d = await r.json();
     if (!Array.isArray(d.people) || !d.people.some((p) => p.level === 2)) return null;
@@ -49,7 +52,7 @@ const hero = `<section class="page-hero pp-hero" data-dark>
 const chart = `<section class="sec pp-sec">
   <div class="wrap">
     ${bar({ idx: '01', label: 'The team', meta: 'UAE — India' })}
-    <div class="pp-chart pre" data-people data-api="${esc(careers.api)}">
+    <div class="pp-chart pre" data-people data-api="${esc(api)}">
       <ul class="pp-list">${chartData.list.map((p) => `<li><b>${esc(p.name)}</b> ${esc(p.title)}${p.team ? `, ${esc(teamName(p.team))}` : ''}, ${office[p.office] ?? ''}</li>`).join('')}</ul>
     </div>
     <p class="pp-hint mono" data-pp-hint>Rest on a face, or click it, to open their profile</p>

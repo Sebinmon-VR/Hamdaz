@@ -853,8 +853,9 @@ export const linkedinJobs = 'https://www.linkedin.com/company/hamdaz-technologie
 const P = (name, title, team, office, level, colour = 'blue') => ({ name, title, team, office, level, colour, img: null, bio: '', skills: [], linkedin: null });
 export const people = {
   // false keeps Our People off the site: no people.html, and no link to it in the menus or on the About page.
-  // Set it to true to put the page back.
-  show: false,
+  // Set it to true to put the page back. To look at it locally without that, build with SHOW_PEOPLE=1
+  // (and PEOPLE_API=http://127.0.0.1:8790 to see HR's unpublished draft: scripts/org_preview.py in the ERP).
+  show: process.env.SHOW_PEOPLE === '1',
   sample: false,
   teams: [
     { id: 'sales', name: 'Sales', short: 'Sales', parent: null, office: 'ad', note: null },
